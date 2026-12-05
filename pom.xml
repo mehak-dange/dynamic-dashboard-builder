@@ -21,8 +21,10 @@
     <description>Dynamic Data Dashboard Builder</description>
 
     <!-- Java version -->
+    <!-- Java version -->
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
+        <maven.compiler.release>25</maven.compiler.release>
     </properties>
 
     <!-- Project dependencies -->
