@@ -1,7 +1,5 @@
 package com.dashboard.dynamicdashboard.dto;
 
-import com.dashboard.dynamicdashboard.enums.AggregationType;
-import com.dashboard.dynamicdashboard.enums.WidgetType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

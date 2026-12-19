@@ -166,8 +166,7 @@ public class WorkspaceService {
 
     @Transactional
     public void deleteWorkspace(Long workspaceId, Long userId) {
-        WorkspaceMember member = accessService.requireMembership(workspaceId, userId, WorkspaceRole.OWNER);
-        Workspace workspace = member.getWorkspace();
+        accessService.requireMembership(workspaceId, userId, WorkspaceRole.OWNER);
 
         widgetRepository.deleteByWorkspaceId(workspaceId);
         dashboardRepository.deleteByWorkspaceId(workspaceId);
