@@ -36,3 +36,11 @@ build/
 .env.*
 !.env.example
 application-local.properties
+# Frontend dependencies and generated files
+**/node_modules/
+**/dist/
+**/build/
+*.tsbuildinfo
+
+# Temporary logs
+startup-log.txt
