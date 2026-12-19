@@ -4,6 +4,8 @@ import {
   Check,
   ChevronDown,
   Filter,
+  PanelLeftClose,
+  PanelLeftOpen,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -411,6 +413,9 @@ interface DashboardFilterBarProps {
   appliedFilters: ActiveDashboardFilters;
   crossFilter?: CrossFilterState | null;
   loading?: boolean;
+  variant?: 'sidebar' | 'toolbar';
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
   onApply: (next: ActiveDashboardFilters) => void;
   onReset: () => void;
   onDraftChange?: (draft: ActiveDashboardFilters) => void;
@@ -422,6 +427,9 @@ export function DashboardFilterBar({
   appliedFilters,
   crossFilter,
   loading = false,
+  variant = 'sidebar',
+  collapsed = false,
+  onToggleCollapse,
   onApply,
   onReset,
   onDraftChange,
@@ -518,73 +526,119 @@ export function DashboardFilterBar({
     return null;
   }
 
+  const isSidebar = variant === 'sidebar';
+
+  if (isSidebar && collapsed) {
+    return (
+      <aside
+        aria-label="Dashboard Filters"
+        className="w-full md:w-12 shrink-0 rounded-xl border border-[#26335E] bg-[#131C3A] p-2 flex md:flex-col items-center justify-between gap-2 shadow-sm"
+      >
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label="Expand filters"
+          title="Expand Filter Panel"
+          className="flex items-center gap-2 rounded-lg p-2 text-sky-300 hover:bg-[#1E2A52] hover:text-white transition"
+        >
+          <PanelLeftOpen className="h-4 w-4" />
+          <span className="text-xs font-semibold md:hidden">Show Filters</span>
+        </button>
+        {activeCount > 0 && (
+          <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[11px] font-semibold text-sky-300 border border-sky-500/30">
+            {activeCount}
+          </span>
+        )}
+      </aside>
+    );
+  }
+
   return (
     <section
       aria-label="Dashboard Filters"
-      className="rounded-2xl border border-slate-800/90 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-indigo-950/30 p-4 shadow-lg shadow-black/20"
+      className={
+        isSidebar
+          ? 'w-full md:w-[205px] shrink-0 rounded-xl border border-[#26335E] bg-[#131C3A] p-3 shadow-sm space-y-3'
+          : 'rounded-xl border border-[#26335E] bg-[#131C3A] p-4 shadow-sm'
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30">
-            <Filter className="h-4 w-4" />
+      <div className="flex items-center justify-between gap-2 border-b border-[#26335E] pb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            <Filter className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-white">Interactive Filters</h2>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-sm font-semibold text-white">Filter</h2>
               {activeCount > 0 && (
-                <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-300 ring-1 ring-indigo-500/30">
-                  {activeCount} active
+                <span className="rounded-full bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                  {activeCount}
                 </span>
               )}
               {hasUnappliedChanges && (
-                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 ring-1 ring-amber-500/30">
-                  Pending changes
+                <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                  Pending
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-400">
-              Multi-select dimensions, date presets, and ranges recalculate backend metrics &amp; exports
-            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {hasAdvancedControls && (
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:text-white"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              {expanded ? 'Fewer Filters' : 'More Filters'}
-            </button>
-          )}
-          {(activeCount > 0 || draftCount > 0) && (
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(EMPTY_FILTERS);
-                onReset();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/40 hover:text-rose-200"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Clear All
-            </button>
-          )}
+        {isSidebar && onToggleCollapse ? (
           <button
             type="button"
-            disabled={loading}
-            onClick={() => onApply(draft)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-indigo-950/50 transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
+            onClick={onToggleCollapse}
+            aria-label="Collapse filters"
+            title="Collapse Filter Panel"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-[#1E2A52] hover:text-white transition"
           >
-            {loading ? 'Filtering...' : 'Apply Filters'}
+            <PanelLeftClose className="h-4 w-4" />
           </button>
-        </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            {hasAdvancedControls && (
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#26335E] bg-[#1A254B] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-500/40"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                {expanded ? 'Fewer Filters' : 'More Filters'}
+              </button>
+            )}
+            {(activeCount > 0 || draftCount > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(EMPTY_FILTERS);
+                  onReset();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#26335E] bg-[#0F162E] px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-rose-500/40 hover:text-rose-200"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Clear All
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => onApply(draft)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
+            >
+              {loading ? 'Filtering...' : 'Apply Filters'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Primary Multi-Select Categorical + Date Preset Controls */}
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+      <div
+        className={
+          isSidebar
+            ? 'flex flex-col gap-3'
+            : 'mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5'
+        }
+      >
         {primaryCategorical.map((field) => (
           <SearchableMultiSelect
             key={`${field.datasetId}-${field.columnName}`}
@@ -605,12 +659,12 @@ export function DashboardFilterBar({
         ))}
 
         {dateFields.length > 0 && (
-          <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-2">
+          <div className={isSidebar ? 'flex flex-col gap-1.5' : 'flex flex-col gap-1 sm:col-span-2 lg:col-span-2'}>
             <label className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <Calendar className="h-3 w-3 text-indigo-400" />
+              <Calendar className="h-3 w-3 text-sky-400" />
               Date Range
             </label>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={isSidebar ? 'flex flex-col gap-1.5' : 'flex flex-wrap items-center gap-2'}>
               {dateFields.length > 1 && (
                 <select
                   aria-label="Date column"
@@ -621,7 +675,7 @@ export function DashboardFilterBar({
                       dateField: e.target.value,
                     }))
                   }
-                  className="h-9 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                  className="h-9 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
                 >
                   {dateFields.map((df) => (
                     <option key={df.columnName} value={df.columnName}>
@@ -635,7 +689,7 @@ export function DashboardFilterBar({
                 aria-label="Date preset"
                 value={draft.datePreset}
                 onChange={(e) => handleDatePresetChange(e.target.value as DatePresetKey)}
-                className="h-9 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                className="h-9 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
               >
                 {(Object.keys(DATE_PRESET_LABELS) as DatePresetKey[]).map((key) => (
                   <option key={key} value={key}>
@@ -644,35 +698,37 @@ export function DashboardFilterBar({
                 ))}
               </select>
 
-              <input
-                type="date"
-                aria-label="Date from"
-                value={draft.dateFrom}
-                onChange={(e) =>
-                  updateDraft((prev) => ({
-                    ...prev,
-                    dateField: prev.dateField || dateFields[0]?.columnName || '',
-                    datePreset: 'custom',
-                    dateFrom: e.target.value,
-                  }))
-                }
-                className="h-9 flex-1 min-w-[126px] rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
-              />
-              <span className="text-xs text-slate-500">to</span>
-              <input
-                type="date"
-                aria-label="Date to"
-                value={draft.dateTo}
-                onChange={(e) =>
-                  updateDraft((prev) => ({
-                    ...prev,
-                    dateField: prev.dateField || dateFields[0]?.columnName || '',
-                    datePreset: 'custom',
-                    dateTo: e.target.value,
-                  }))
-                }
-                className="h-9 flex-1 min-w-[126px] rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
-              />
+              <div className={isSidebar ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-2 flex-1'}>
+                <input
+                  type="date"
+                  aria-label="Date from"
+                  value={draft.dateFrom}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      dateField: prev.dateField || dateFields[0]?.columnName || '',
+                      datePreset: 'custom',
+                      dateFrom: e.target.value,
+                    }))
+                  }
+                  className="h-9 w-full rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none"
+                />
+                {!isSidebar && <span className="text-xs text-slate-500">to</span>}
+                <input
+                  type="date"
+                  aria-label="Date to"
+                  value={draft.dateTo}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      dateField: prev.dateField || dateFields[0]?.columnName || '',
+                      datePreset: 'custom',
+                      dateTo: e.target.value,
+                    }))
+                  }
+                  className="h-9 w-full rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none"
+                />
+              </div>
             </div>
           </div>
         )}
@@ -680,9 +736,9 @@ export function DashboardFilterBar({
 
       {/* Expanded Categorical + Text Search + Numeric Range Filters */}
       {expanded && hasAdvancedControls && (
-        <div className="mt-4 space-y-4 border-t border-slate-800/80 pt-4">
+        <div className="mt-4 space-y-3 border-t border-[#26335E] pt-3">
           {extraCategorical.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={isSidebar ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
               {extraCategorical.map((field) => (
                 <SearchableMultiSelect
                   key={`${field.datasetId}-${field.columnName}`}
@@ -705,7 +761,7 @@ export function DashboardFilterBar({
           )}
 
           {textSearchFields.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={isSidebar ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
               {textSearchFields.slice(0, 4).map((field) => (
                 <div key={`txt-${field.columnName}`} className="flex flex-col gap-1">
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -738,7 +794,7 @@ export function DashboardFilterBar({
           )}
 
           {numericFields.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={isSidebar ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
               {numericFields.slice(0, 4).map((field) => {
                 const current = draft.numericRanges[field.columnName] || { min: '', max: '' };
                 return (
@@ -947,6 +1003,45 @@ export function DashboardFilterBar({
               </button>
             </span>
           )}
+        </div>
+      )}
+
+      {/* Sidebar Bottom Actions */}
+      {isSidebar && (
+        <div className="border-t border-[#26335E] pt-3 space-y-2">
+          {hasAdvancedControls && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#26335E] bg-[#1A254B] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-500/40"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              {expanded ? 'Fewer Filters' : 'More Filters'}
+            </button>
+          )}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => onApply(draft)}
+              className="flex-1 whitespace-nowrap rounded-lg bg-sky-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sky-500 disabled:opacity-50"
+            >
+              {loading ? 'Filtering...' : 'Apply Filters'}
+            </button>
+            {(activeCount > 0 || draftCount > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(EMPTY_FILTERS);
+                  onReset();
+                }}
+                className="inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#26335E] bg-[#0F162E] px-2 py-2 text-xs font-medium text-slate-300 hover:border-rose-500/40 hover:text-rose-200"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Clear
+              </button>
+            )}
+          </div>
         </div>
       )}
     </section>

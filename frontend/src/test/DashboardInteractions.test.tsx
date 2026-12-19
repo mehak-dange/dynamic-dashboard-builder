@@ -444,4 +444,17 @@ describe('DashboardBuilderPage interactive workflows', () => {
       );
     });
   });
+
+  it('collapses and expands the left filter rail to give charts more space', async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+    await screen.findAllByText('120');
+
+    expect(screen.getByRole('button', { name: 'Department' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /collapse filters/i }));
+    expect(screen.queryByRole('button', { name: 'Department' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /expand filters/i }));
+    expect(screen.getByRole('button', { name: 'Department' })).toBeInTheDocument();
+  });
 });

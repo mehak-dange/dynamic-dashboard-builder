@@ -67,26 +67,28 @@ export function WidgetCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const [vizSubmenuOpen, setVizSubmenuOpen] = useState(false);
 
-  const effectiveWidth = overrideColSpan ?? widget.width;
+  const effectiveWidth = overrideColSpan !== undefined ? overrideColSpan : widget.width;
   const colSpanClass =
-    effectiveWidth >= 12
-      ? 'lg:col-span-12'
+    effectiveWidth === 0
+      ? ''
+      : effectiveWidth >= 12
+      ? 'md:col-span-12'
       : effectiveWidth >= 8
-      ? 'lg:col-span-8'
+      ? 'md:col-span-8'
       : effectiveWidth >= 6
-      ? 'lg:col-span-6'
+      ? 'md:col-span-6'
       : effectiveWidth >= 4
-      ? 'lg:col-span-4'
-      : 'lg:col-span-3';
+      ? 'md:col-span-4'
+      : 'md:col-span-3';
 
   const isKpi = widget.widgetType === 'KPI';
   const heightClass = isKpi
-    ? 'min-h-[120px]'
+    ? 'min-h-[82px]'
     : widget.height >= 3
-    ? 'h-80'
+    ? 'h-72'
     : widget.height === 1
-    ? 'h-56'
-    : 'h-64';
+    ? 'h-48'
+    : 'h-56';
 
   return (
     <article
@@ -94,11 +96,13 @@ export function WidgetCard({
       onDragStart={onDragStart}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
-      className={`${colSpanClass} relative rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0F172A] p-5 flex flex-col justify-between shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all`}
+      className={`${colSpanClass} relative rounded-xl border border-slate-200 dark:border-[#26335E] bg-white dark:bg-[#131C3A] ${
+        isKpi ? 'p-3.5' : 'p-4'
+      } flex flex-col justify-between shadow-sm hover:border-sky-400/50 dark:hover:border-sky-500/50 transition-all`}
     >
       {/* Card Header */}
-      <div className="flex items-start justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className={`flex items-start justify-between gap-2 ${isKpi ? 'mb-1.5' : 'mb-2.5'}`}>
+        <div className="flex items-center gap-1.5 min-w-0">
           {canEdit && (
             <span
               title="Drag to reorder"
@@ -106,19 +110,25 @@ export function WidgetCard({
                 editLayoutMode ? 'text-blue-400' : ''
               }`}
             >
-              <GripVertical className="w-4 h-4" />
+              <GripVertical className="w-3.5 h-3.5" />
             </span>
           )}
           <div className="min-w-0">
             <h3
               title={widget.title}
-              className="text-sm font-semibold text-slate-900 dark:text-white truncate"
+              className={
+                isKpi
+                  ? 'text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2'
+                  : 'text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate'
+              }
             >
               {widget.title}
             </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              {widget.metricName} · {widget.datasetName}
-            </p>
+            {!isKpi && (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {widget.metricName} · {widget.datasetName}
+              </p>
+            )}
           </div>
         </div>
 
@@ -129,10 +139,13 @@ export function WidgetCard({
               type="button"
               onClick={onExplain}
               title="Explain My Numbers"
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20"
+              aria-label="Explain My Numbers"
+              className={`inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 ${
+                isKpi ? 'p-1' : 'px-2 py-1'
+              } text-[11px] font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20`}
             >
               <Sparkles className="w-3 h-3" />
-              <span className="hidden sm:inline">Explain</span>
+              {!isKpi && <span className="hidden sm:inline">Explain</span>}
             </button>
           )}
 
@@ -281,50 +294,52 @@ export function WidgetCard({
       </div>
 
       {/* Footer: Freshness + Cross-filter hint + Layout Edit Controls */}
-      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="w-3 h-3 text-emerald-500" />
-            <span>
-              {result
-                ? `${result.fromCache ? 'Cached' : 'Live'} · ${formatTimestamp(result.calculatedAt)}`
-                : 'Loading...'}
+      {(!isKpi || editLayoutMode) && (
+        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#26335E] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3 h-3 text-emerald-500" />
+              <span>
+                {result
+                  ? `${result.fromCache ? 'Cached' : 'Live'} · ${formatTimestamp(result.calculatedAt)}`
+                  : 'Loading...'}
+              </span>
             </span>
-          </span>
-          {selectedCrossFilterValue && (
-            <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-blue-400">
-              Cross-filtering: {selectedCrossFilterValue}
-            </span>
+            {selectedCrossFilterValue && (
+              <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-blue-400">
+                Cross-filtering: {selectedCrossFilterValue}
+              </span>
+            )}
+          </div>
+
+          {canEdit && editLayoutMode && (
+            <div className="flex items-center gap-1.5">
+              <select
+                aria-label={`Width for ${widget.title}`}
+                value={widget.width}
+                onChange={(e) => onResize({ width: Number(e.target.value) })}
+                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-1.5 py-0.5 text-[11px]"
+              >
+                <option value={3}>3 cols</option>
+                <option value={4}>4 cols</option>
+                <option value={6}>6 cols</option>
+                <option value={8}>8 cols</option>
+                <option value={12}>12 cols</option>
+              </select>
+              <select
+                aria-label={`Height for ${widget.title}`}
+                value={widget.height}
+                onChange={(e) => onResize({ height: Number(e.target.value) })}
+                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-1.5 py-0.5 text-[11px]"
+              >
+                <option value={1}>Compact</option>
+                <option value={2}>Standard</option>
+                <option value={3}>Tall</option>
+              </select>
+            </div>
           )}
         </div>
-
-        {canEdit && editLayoutMode && (
-          <div className="flex items-center gap-1.5">
-            <select
-              aria-label={`Width for ${widget.title}`}
-              value={widget.width}
-              onChange={(e) => onResize({ width: Number(e.target.value) })}
-              className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-1.5 py-0.5 text-[11px]"
-            >
-              <option value={3}>3 cols</option>
-              <option value={4}>4 cols</option>
-              <option value={6}>6 cols</option>
-              <option value={8}>8 cols</option>
-              <option value={12}>12 cols</option>
-            </select>
-            <select
-              aria-label={`Height for ${widget.title}`}
-              value={widget.height}
-              onChange={(e) => onResize({ height: Number(e.target.value) })}
-              className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-1.5 py-0.5 text-[11px]"
-            >
-              <option value={1}>Compact</option>
-              <option value={2}>Standard</option>
-              <option value={3}>Tall</option>
-            </select>
-          </div>
-        )}
-      </div>
+      )}
     </article>
   );
 }

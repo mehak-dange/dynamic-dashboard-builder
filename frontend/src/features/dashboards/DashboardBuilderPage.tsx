@@ -71,6 +71,7 @@ export function DashboardBuilderPage() {
   const [editLayoutMode, setEditLayoutMode] = useState(false);
   const [savingLayout, setSavingLayout] = useState(false);
   const [detailedExpanded, setDetailedExpanded] = useState(true);
+  const [filtersCollapsed, setFiltersCollapsed] = useState(false);
 
   // Active runtime filters + chart cross-filtering + monotonic request guard
   const [appliedFilters, setAppliedFilters] = useState<ActiveDashboardFilters>(EMPTY_FILTERS);
@@ -586,7 +587,7 @@ export function DashboardBuilderPage() {
   return (
     <div className="space-y-5">
       {/* Premium Dashboard Toolbar */}
-      <header className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] p-5 shadow-sm space-y-4">
+      <header className="rounded-xl border border-slate-200 dark:border-[#26335E] bg-white dark:bg-[#131C3A] p-4 shadow-sm space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <Link
@@ -713,21 +714,27 @@ export function DashboardBuilderPage() {
         </div>
       </header>
 
-      {/* Real Interactive Dashboard Filter Toolbar */}
-      <DashboardFilterBar
-        filterFields={filterFields}
-        appliedFilters={appliedFilters}
-        crossFilter={crossFilter}
-        loading={filtering}
-        onDraftChange={(draft) => {
-          if (dashboard) {
-            void refreshCascadingFilters(dashboard.id, draft, crossFilter);
-          }
-        }}
-        onApply={handleApplyFilters}
-        onReset={handleResetFilters}
-        onClearCrossFilter={() => void handleClearCrossFilter()}
-      />
+      {/* Contoso-inspired Two-Column BI Workspace: Collapsible Left Filter Rail + Right Analytics Canvas */}
+      <div className="flex flex-col md:flex-row gap-4 items-start">
+        <DashboardFilterBar
+          variant="sidebar"
+          collapsed={filtersCollapsed}
+          onToggleCollapse={() => setFiltersCollapsed((v) => !v)}
+          filterFields={filterFields}
+          appliedFilters={appliedFilters}
+          crossFilter={crossFilter}
+          loading={filtering}
+          onDraftChange={(draft) => {
+            if (dashboard) {
+              void refreshCascadingFilters(dashboard.id, draft, crossFilter);
+            }
+          }}
+          onApply={handleApplyFilters}
+          onReset={handleResetFilters}
+          onClearCrossFilter={() => void handleClearCrossFilter()}
+        />
+
+        <div className="flex-1 min-w-0 w-full">
 
       {/* Global Executive Dashboard Hierarchy */}
       {widgets.length === 0 ? (
@@ -754,7 +761,7 @@ export function DashboardBuilderPage() {
               <strong>Layout Edit Mode:</strong> Drag cards to reorder or adjust W (columns) and H (height), then click <strong>Save Layout</strong>.
             </span>
           </div>
-          <div className={`grid grid-cols-1 lg:grid-cols-12 gap-5 ${filtering ? 'opacity-75 transition-opacity' : ''}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-12 gap-4 ${filtering ? 'opacity-75 transition-opacity' : ''}`}>
             {widgets.map((widget) => renderWidgetCard(widget))}
           </div>
         </section>
@@ -772,7 +779,7 @@ export function DashboardBuilderPage() {
                 </span>
               </div>
               <div className={sections.kpiGridClass}>
-                {sections.executiveKpis.map((widget) => renderWidgetCard(widget, 12))}
+                {sections.executiveKpis.map((widget) => renderWidgetCard(widget, 0))}
               </div>
             </section>
           )}
@@ -788,7 +795,7 @@ export function DashboardBuilderPage() {
                   Click any bar, slice, or point to cross-filter
                 </span>
               </div>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 {sections.mainAnalytics.map((item) =>
                   renderWidgetCard(item.widget, item.colSpan)
                 )}
@@ -828,7 +835,7 @@ export function DashboardBuilderPage() {
                 </button>
               </div>
               {detailedExpanded && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   {sections.detailedInsights.map((item) =>
                     renderWidgetCard(item.widget, item.colSpan)
                   )}
@@ -838,6 +845,8 @@ export function DashboardBuilderPage() {
           )}
         </div>
       )}
+        </div>
+      </div>
 
       {/* Add Insight Modal */}
       {addInsightOpen && (

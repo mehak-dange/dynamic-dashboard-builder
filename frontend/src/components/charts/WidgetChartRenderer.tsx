@@ -15,55 +15,55 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Database, TrendingUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import type { MetricResult, WidgetType } from '../../types';
 import { formatNumber } from '../../utils/format';
 
 export const CHART_PALETTE = [
+  '#38BDF8', // Sky Cyan
   '#3B82F6', // Electric Blue
-  '#8B5CF6', // Vibrant Purple
+  '#6366F1', // Indigo
+  '#22D3EE', // Bright Cyan
+  '#0EA5E9', // Ocean Blue
+  '#8B5CF6', // Violet
   '#14B8A6', // Teal
-  '#10B981', // Emerald
-  '#F97316', // Coral Orange
-  '#EC4899', // Magenta
-  '#06B6D4', // Cyan
-  '#EAB308', // Amber
+  '#1D4ED8', // Deep Royal Blue
 ];
 
 const KPI_ACCENTS = [
   {
-    badge: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-    glow: 'from-blue-500/20 via-blue-500/5 to-transparent',
-    bar: 'bg-blue-500',
+    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    glow: 'from-sky-500/15 via-sky-500/5 to-transparent',
+    bar: 'bg-sky-400',
+    text: 'text-sky-400',
+  },
+  {
+    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+    glow: 'from-cyan-500/15 via-cyan-500/5 to-transparent',
+    bar: 'bg-cyan-400',
+    text: 'text-cyan-400',
+  },
+  {
+    badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+    glow: 'from-blue-500/15 via-blue-500/5 to-transparent',
+    bar: 'bg-blue-400',
     text: 'text-blue-400',
   },
   {
-    badge: 'bg-teal-500/15 text-teal-400 border-teal-500/30',
-    glow: 'from-teal-500/20 via-teal-500/5 to-transparent',
-    bar: 'bg-teal-500',
-    text: 'text-teal-400',
-  },
-  {
-    badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-    glow: 'from-purple-500/20 via-purple-500/5 to-transparent',
-    bar: 'bg-purple-500',
-    text: 'text-purple-400',
-  },
-  {
-    badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    glow: 'from-emerald-500/20 via-emerald-500/5 to-transparent',
-    bar: 'bg-emerald-500',
-    text: 'text-emerald-400',
+    badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+    glow: 'from-indigo-500/15 via-indigo-500/5 to-transparent',
+    bar: 'bg-indigo-400',
+    text: 'text-indigo-400',
   },
 ];
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#0F172A',
-  border: '1px solid #334155',
+  backgroundColor: '#0B1228',
+  border: '1px solid #26335E',
   borderRadius: '10px',
   color: '#F8FAFC',
   fontSize: '12px',
-  boxShadow: '0 10px 25px rgba(2, 6, 23, 0.5)',
+  boxShadow: '0 10px 25px rgba(2, 6, 23, 0.6)',
 };
 
 interface WidgetChartRendererProps {
@@ -99,22 +99,18 @@ export function WidgetChartRenderer({
 
   if (widgetType === 'KPI') {
     return (
-      <div className={`relative rounded-xl bg-gradient-to-br ${accent.glow} p-4 flex flex-col justify-between h-full min-h-[120px]`}>
-        <div className={`absolute top-0 left-4 right-4 h-0.5 rounded-full ${accent.bar}`} />
-        <div className="flex items-center justify-between gap-2">
-          <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${accent.badge}`}>
-            {result.explanation.aggregationType}({result.explanation.metricField})
-          </span>
-          <TrendingUp className={`w-4 h-4 ${accent.text}`} />
-        </div>
-        <div className="my-3">
-          <p className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
+      <div className={`relative rounded-lg bg-gradient-to-br ${accent.glow} px-3 py-2.5 flex flex-col justify-between h-full min-h-[74px]`}>
+        <div className={`absolute top-0 left-3 right-3 h-0.5 rounded-full ${accent.bar}`} />
+        <div className="flex items-baseline justify-between gap-2 pt-0.5">
+          <p className="text-2xl xl:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white tabular-nums leading-tight">
             {formatNumber(result.totalOrSummaryValue)}
           </p>
+          <TrendingUp className={`w-4 h-4 shrink-0 ${accent.text}`} />
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-          <Database className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">{result.explanation.datasetName}</span>
+        <div className="mt-1.5 flex items-center justify-between gap-1.5">
+          <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider truncate ${accent.badge}`}>
+            {result.explanation.aggregationType}({result.explanation.metricField})
+          </span>
         </div>
       </div>
     );
@@ -179,43 +175,73 @@ export function WidgetChartRenderer({
 
   if (widgetType === 'PIE' || widgetType === 'DONUT') {
     const isDonut = widgetType === 'DONUT';
+    const totalSum = result.series.reduce((acc, item) => acc + Math.max(0, item.value), 0);
     return (
-      <div className={`${heightClass} relative`}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={result.series}
-              dataKey="value"
-              nameKey="label"
-              cx="50%"
-              cy="50%"
-              innerRadius={isDonut ? 54 : 0}
-              outerRadius={86}
-              paddingAngle={isDonut ? 3 : 1}
-              stroke="none"
-              onClick={(entry) => handleLabelClick((entry as { label?: string })?.label)}
-              className={canCrossFilter ? 'cursor-pointer' : undefined}
-            >
-              {result.series.map((entry, index) => (
-                <Cell
-                  key={index}
-                  fill={CHART_PALETTE[index % CHART_PALETTE.length]}
-                  fillOpacity={cellOpacity(entry.label)}
-                />
-              ))}
-            </Pie>
-            <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
-            <Legend wrapperStyle={{ fontSize: '12px' }} />
-          </PieChart>
-        </ResponsiveContainer>
-        {isDonut && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-6">
-            <span className="text-[10px] uppercase tracking-wider text-slate-400">Total</span>
-            <span className="text-base font-bold text-slate-900 dark:text-white tabular-nums">
-              {formatNumber(result.totalOrSummaryValue)}
-            </span>
-          </div>
-        )}
+      <div className={`${heightClass} flex flex-col justify-between gap-2`}>
+        <div className="relative flex-1 min-h-[145px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={result.series}
+                dataKey="value"
+                nameKey="label"
+                cx="50%"
+                cy="50%"
+                innerRadius={isDonut ? 44 : 0}
+                outerRadius={70}
+                paddingAngle={isDonut ? 3 : 1}
+                stroke="none"
+                onClick={(entry) => handleLabelClick((entry as { label?: string })?.label)}
+                className={canCrossFilter ? 'cursor-pointer' : undefined}
+              >
+                {result.series.map((entry, index) => (
+                  <Cell
+                    key={index}
+                    fill={CHART_PALETTE[index % CHART_PALETTE.length]}
+                    fillOpacity={cellOpacity(entry.label)}
+                  />
+                ))}
+              </Pie>
+              <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
+            </PieChart>
+          </ResponsiveContainer>
+          {isDonut && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400">Total</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+                {formatNumber(result.totalOrSummaryValue)}
+              </span>
+            </div>
+          )}
+        </div>
+        <div className="max-h-20 overflow-y-auto space-y-1 pr-1 text-[11px]">
+          {result.series.slice(0, 6).map((item, idx) => {
+            const pct = totalSum > 0 ? ((Math.max(0, item.value) / totalSum) * 100).toFixed(1) : '0.0';
+            return (
+              <button
+                key={`${item.label}-${idx}`}
+                type="button"
+                onClick={() => handleLabelClick(item.label)}
+                className={`flex w-full items-center justify-between gap-2 rounded px-1.5 py-0.5 text-left transition hover:bg-slate-800/60 ${
+                  canCrossFilter ? 'cursor-pointer' : 'cursor-default'
+                }`}
+                style={{ opacity: cellOpacity(item.label) }}
+              >
+                <span className="flex min-w-0 items-center gap-1.5 text-slate-300">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-sm"
+                    style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-2 tabular-nums">
+                  <span className="font-semibold text-white">{formatNumber(item.value)}</span>
+                  <span className="w-10 text-right text-slate-400">{pct}%</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
@@ -241,10 +267,10 @@ export function WidgetChartRenderer({
               type="monotone"
               dataKey="value"
               name={result.metricName}
-              stroke="#3B82F6"
+              stroke="#38BDF8"
               strokeWidth={3}
-              dot={{ r: 4, fill: '#3B82F6', strokeWidth: 2, stroke: '#0F172A' }}
-              activeDot={{ r: 6, fill: '#14B8A6' }}
+              dot={{ r: 3.5, fill: '#38BDF8', strokeWidth: 2, stroke: '#0B1228' }}
+              activeDot={{ r: 6, fill: '#22D3EE' }}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -267,8 +293,8 @@ export function WidgetChartRenderer({
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.55} />
-                <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.04} />
+                <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.5} />
+                <stop offset="95%" stopColor="#6366F1" stopOpacity={0.04} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#475569" opacity={0.25} />
@@ -280,7 +306,7 @@ export function WidgetChartRenderer({
               type="monotone"
               dataKey="value"
               name={result.metricName}
-              stroke="#8B5CF6"
+              stroke="#38BDF8"
               strokeWidth={2.5}
               fillOpacity={1}
               fill={`url(#${gradientId})`}

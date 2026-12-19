@@ -45,7 +45,7 @@ describe('dashboardLayoutEngine', () => {
     const sections = buildGlobalDashboardSections(widgets);
 
     expect(sections.executiveKpis).toHaveLength(4);
-    expect(sections.kpiGridClass).toContain('lg:grid-cols-4');
+    expect(sections.kpiGridClass).toContain('md:grid-cols-4');
     expect(sections.mainAnalytics).toHaveLength(4);
     expect(sections.detailedInsights.map((i) => i.widget.widgetType)).toContain('TABLE');
     expect(sections.detailedInsights.map((i) => i.widget.widgetType)).toContain('HORIZONTAL_BAR');

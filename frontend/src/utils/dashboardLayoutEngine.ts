@@ -45,12 +45,12 @@ function defaultSpanForType(type: WidgetType): number {
 }
 
 export function getKpiGridClass(count: number): string {
-  if (count <= 1) return 'grid grid-cols-1 gap-4';
-  if (count === 2) return 'grid grid-cols-1 sm:grid-cols-2 gap-4';
-  if (count === 3) return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
-  if (count === 4) return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
-  if (count === 5) return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4';
-  return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4';
+  if (count <= 1) return 'grid grid-cols-1 gap-3';
+  if (count === 2) return 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+  if (count === 3) return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3';
+  if (count === 4) return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3';
+  if (count === 5) return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3';
+  return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3';
 }
 
 /**
