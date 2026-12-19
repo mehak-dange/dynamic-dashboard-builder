@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BarChart3, Plus, Search, Trash2 } from 'lucide-react';
+import { AlertTriangle, BarChart3, Copy, Plus, Search, Trash2 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useToast } from '../../context/ToastContext';
 import { dashboardService } from '../../services/api';
@@ -22,6 +22,8 @@ export function DashboardsGalleryPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [creating, setCreating] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<Dashboard | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadDashboards = useCallback(async () => {
     if (!activeWorkspace) {
@@ -64,13 +66,28 @@ export function DashboardsGalleryPage() {
     }
   };
 
-  const handleDelete = async (dash: Dashboard) => {
+  const handleDuplicate = async (dash: Dashboard) => {
     try {
-      await dashboardService.remove(dash.id);
+      const copy = await dashboardService.duplicate(dash.id);
       await loadDashboards();
-      notify('success', `Deleted dashboard "${dash.name}".`);
+      notify('success', `Duplicated "${dash.name}" as "${copy.name}".`);
     } catch (err) {
       notify('error', extractApiError(err));
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDelete) return;
+    setDeleting(true);
+    try {
+      await dashboardService.remove(confirmDelete.id);
+      setConfirmDelete(null);
+      await loadDashboards();
+      notify('success', `Deleted dashboard "${confirmDelete.name}".`);
+    } catch (err) {
+      notify('error', extractApiError(err));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -97,7 +114,7 @@ export function DashboardsGalleryPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard Gallery</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Create interactive analytics boards, customize widgets, and export live reports.
+            Create interactive analytics boards, customize widgets, duplicate boards, and export live reports.
           </p>
         </div>
 
@@ -181,14 +198,26 @@ export function DashboardsGalleryPage() {
                     {dash.name}
                   </Link>
                   {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(dash)}
-                      aria-label={`Delete ${dash.name}`}
-                      className="text-rose-500 hover:text-rose-700"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleDuplicate(dash)}
+                        title={`Duplicate ${dash.name}`}
+                        aria-label={`Duplicate ${dash.name}`}
+                        className="text-slate-400 hover:text-brand-500"
+                      >
+                        <Copy className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(dash)}
+                        title={`Delete ${dash.name}`}
+                        aria-label={`Delete ${dash.name}`}
+                        className="text-rose-500 hover:text-rose-700"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
@@ -209,6 +238,49 @@ export function DashboardsGalleryPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {confirmDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm Delete Dashboard"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] p-6 space-y-4 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Delete &ldquo;{confirmDelete.name}&rdquo;?
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  This permanently removes the dashboard and its widget layout. Your uploaded datasets and saved metrics
+                  remain intact.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => void handleConfirmDelete()}
+                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-60"
+              >
+                {deleting ? 'Deleting...' : 'Delete Dashboard'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

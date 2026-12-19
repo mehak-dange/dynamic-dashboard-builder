@@ -103,18 +103,69 @@ public class DashboardService {
             drafts.add(new WidgetDraft(request.selectedMetrics().get(i), createdMetrics.get(i)));
         }
 
-        // Order KPI cards first, then charts, then tables for clean SaaS hierarchy
+        // Order KPI cards first, then trends/comparisons/compositions, then tables for clean SaaS hierarchy
         drafts.sort(Comparator.comparingInt(d -> widgetOrderPriority(d.selected().widgetType())));
+
+        List<WidgetDraft> kpiDrafts = drafts.stream()
+                .filter(d -> d.selected().widgetType() == WidgetType.KPI)
+                .toList();
+        List<WidgetDraft> visualDrafts = drafts.stream()
+                .filter(d -> d.selected().widgetType() != WidgetType.KPI)
+                .toList();
+
+        List<Integer> computedWidths = new ArrayList<>(drafts.size());
+        int kpiCount = kpiDrafts.size();
+        for (int i = 0; i < kpiCount; i++) {
+            if (kpiCount == 1) computedWidths.add(12);
+            else if (kpiCount == 2) computedWidths.add(6);
+            else if (kpiCount == 3) computedWidths.add(4);
+            else computedWidths.add(3);
+        }
+
+        // Row-pack non-KPI visuals into balanced 12-column rows so no awkward blank gaps remain
+        List<Integer> visualWidths = new ArrayList<>(visualDrafts.size());
+        for (WidgetDraft vd : visualDrafts) {
+            visualWidths.add(chartRecommendationService.defaultSizeFor(vd.selected().widgetType()).width());
+        }
+        int idx = 0;
+        while (idx < visualWidths.size()) {
+            int w1 = visualWidths.get(idx);
+            if (w1 >= 12) {
+                idx++;
+                continue;
+            }
+            if (idx + 1 < visualWidths.size()) {
+                int w2 = visualWidths.get(idx + 1);
+                if (w1 + w2 <= 12) {
+                    if (idx + 2 < visualWidths.size() && w1 + w2 + visualWidths.get(idx + 2) <= 12) {
+                        int rem = 12 - (w1 + w2 + visualWidths.get(idx + 2));
+                        if (rem > 0) visualWidths.set(idx + 2, visualWidths.get(idx + 2) + rem);
+                        idx += 3;
+                    } else {
+                        int rem = 12 - (w1 + w2);
+                        if (rem > 0) visualWidths.set(idx + 1, w2 + rem);
+                        idx += 2;
+                    }
+                    continue;
+                }
+            }
+            visualWidths.set(idx, 12);
+            idx++;
+        }
+        computedWidths.addAll(visualWidths);
 
         List<GeneratedWidgetDto> generatedWidgets = new ArrayList<>();
         int rowCursor = 0;
         int colCursor = 0;
 
-        for (WidgetDraft draft : drafts) {
+        for (int i = 0; i < drafts.size(); i++) {
+            WidgetDraft draft = drafts.get(i);
             WidgetType widgetType = draft.selected().widgetType();
-            ChartRecommendationService.WidgetSize size = chartRecommendationService.defaultSizeFor(widgetType);
+            ChartRecommendationService.WidgetSize defaultSize = chartRecommendationService.defaultSizeFor(widgetType);
+            int width = computedWidths.get(i);
+            int height = defaultSize.height();
 
-            if (colCursor + size.width() > 12) {
+            if (colCursor + width > 12) {
                 rowCursor++;
                 colCursor = 0;
             }
@@ -129,11 +180,11 @@ public class DashboardService {
             widget.setMetricDefinition(metricEntity);
             widget.setPosX(colCursor);
             widget.setPosY(rowCursor);
-            widget.setWidth(size.width());
-            widget.setHeight(size.height());
+            widget.setWidth(width);
+            widget.setHeight(height);
             WidgetConfig savedWidget = widgetRepository.save(widget);
 
-            colCursor += size.width();
+            colCursor += width;
             if (colCursor >= 12) {
                 rowCursor++;
                 colCursor = 0;
@@ -187,6 +238,80 @@ public class DashboardService {
         }
 
         return new DashboardFilterMetadataResponse(dashboardId, allOptions);
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardFilterMetadataResponse getCascadingDashboardFilters(
+            Long dashboardId,
+            MetricExecutionRequest activeFilters,
+            Long userId) {
+
+        loadAuthorizedDashboard(dashboardId, userId, WorkspaceRole.VIEWER);
+        if (activeFilters == null
+                || (activeFilters.runtimeFilters().isEmpty()
+                && activeFilters.dateFrom() == null
+                && activeFilters.dateTo() == null)) {
+            return getDashboardFilters(dashboardId, userId);
+        }
+
+        List<WidgetConfig> widgets = widgetRepository.findByDashboardIdOrderByPosYAscPosXAscIdAsc(dashboardId);
+        Map<Long, Dataset> uniqueDatasets = new LinkedHashMap<>();
+        for (WidgetConfig widget : widgets) {
+            Dataset ds = widget.getMetricDefinition().getDataset();
+            uniqueDatasets.putIfAbsent(ds.getId(), ds);
+        }
+
+        List<FilterOptionDto> allOptions = new ArrayList<>();
+        for (Dataset ds : uniqueDatasets.values()) {
+            Dataset detailed = datasetService.loadAuthorizedDataset(ds.getId(), userId, WorkspaceRole.VIEWER);
+            allOptions.addAll(datasetService.buildCascadingFilterOptionsForDataset(detailed, activeFilters, metricService));
+        }
+        return new DashboardFilterMetadataResponse(dashboardId, allOptions);
+    }
+
+    @Transactional
+    public DashboardResponse duplicateDashboard(Long dashboardId, Long userId) {
+        Dashboard original = loadAuthorizedDashboard(dashboardId, userId, WorkspaceRole.EDITOR);
+        WorkspaceMember member = accessService.requireMembership(
+                original.getWorkspace().getId(),
+                userId,
+                WorkspaceRole.EDITOR
+        );
+
+        Dashboard copy = new Dashboard();
+        copy.setName(original.getName() + " (Copy)");
+        copy.setDescription(original.getDescription());
+        copy.setLayoutConfig(original.getLayoutConfig());
+        copy.setWorkspace(original.getWorkspace());
+        copy.setCreatedBy(member.getUser());
+        Dashboard savedCopy = dashboardRepository.save(copy);
+
+        List<WidgetConfig> originalWidgets = widgetRepository.findByDashboardIdOrderByPosYAscPosXAscIdAsc(dashboardId);
+        List<WidgetConfig> copiedWidgets = new ArrayList<>(originalWidgets.size());
+        for (WidgetConfig w : originalWidgets) {
+            WidgetConfig wc = new WidgetConfig();
+            wc.setDashboard(savedCopy);
+            wc.setTitle(w.getTitle());
+            wc.setWidgetType(w.getWidgetType());
+            wc.setMetricDefinition(w.getMetricDefinition());
+            wc.setConfigurationJson(w.getConfigurationJson());
+            wc.setPosX(w.getPosX());
+            wc.setPosY(w.getPosY());
+            wc.setWidth(w.getWidth());
+            wc.setHeight(w.getHeight());
+            copiedWidgets.add(widgetRepository.save(wc));
+        }
+
+        auditService.record(
+                member.getWorkspace(),
+                member.getUser(),
+                AuditAction.DASHBOARD_DUPLICATED,
+                "DASHBOARD",
+                savedCopy.getId(),
+                "Duplicated dashboard '" + original.getName() + "' as '" + savedCopy.getName() + "'"
+        );
+
+        return dashboardMapper.toDetailResponse(savedCopy, copiedWidgets);
     }
 
     @Transactional

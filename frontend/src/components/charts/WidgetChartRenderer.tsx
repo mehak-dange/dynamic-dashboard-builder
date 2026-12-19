@@ -71,6 +71,8 @@ interface WidgetChartRendererProps {
   result: MetricResult;
   heightClass?: string;
   accentIndex?: number;
+  selectedCrossFilterValue?: string | null;
+  onCrossFilterSelect?: (label: string) => void;
 }
 
 export function WidgetChartRenderer({
@@ -78,8 +80,22 @@ export function WidgetChartRenderer({
   result,
   heightClass = 'h-64',
   accentIndex = 0,
+  selectedCrossFilterValue = null,
+  onCrossFilterSelect,
 }: WidgetChartRendererProps) {
   const accent = KPI_ACCENTS[accentIndex % KPI_ACCENTS.length];
+  const canCrossFilter = Boolean(onCrossFilterSelect && result.explanation.groupByField);
+
+  const cellOpacity = (label: string) => {
+    if (!selectedCrossFilterValue) return 1;
+    return label.toLowerCase() === selectedCrossFilterValue.toLowerCase() ? 1 : 0.35;
+  };
+
+  const handleLabelClick = (rawLabel: unknown) => {
+    if (!canCrossFilter || !onCrossFilterSelect || typeof rawLabel !== 'string') return;
+    if (rawLabel === '(Blank)') return;
+    onCrossFilterSelect(rawLabel);
+  };
 
   if (widgetType === 'KPI') {
     return (
@@ -128,20 +144,33 @@ export function WidgetChartRenderer({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-            {result.series.map((row, idx) => (
-              <tr key={`${row.label}-${idx}`} className="hover:bg-slate-50 dark:hover:bg-navy-800/50 transition-colors">
-                <td className="px-3.5 py-2 font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                  <span
-                    className="inline-block w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
-                  />
-                  <span>{row.label}</span>
-                </td>
-                <td className="px-3.5 py-2 text-right font-semibold text-slate-900 dark:text-white tabular-nums">
-                  {formatNumber(row.value)}
-                </td>
-              </tr>
-            ))}
+            {result.series.map((row, idx) => {
+              const isSelected =
+                selectedCrossFilterValue &&
+                row.label.toLowerCase() === selectedCrossFilterValue.toLowerCase();
+              return (
+                <tr
+                  key={`${row.label}-${idx}`}
+                  onClick={() => handleLabelClick(row.label)}
+                  className={`transition-colors ${canCrossFilter ? 'cursor-pointer' : ''} ${
+                    isSelected
+                      ? 'bg-blue-500/15'
+                      : 'hover:bg-slate-50 dark:hover:bg-navy-800/50'
+                  }`}
+                >
+                  <td className="px-3.5 py-2 font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <span
+                      className="inline-block w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
+                    />
+                    <span>{row.label}</span>
+                  </td>
+                  <td className="px-3.5 py-2 text-right font-semibold text-slate-900 dark:text-white tabular-nums">
+                    {formatNumber(row.value)}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -164,9 +193,15 @@ export function WidgetChartRenderer({
               outerRadius={86}
               paddingAngle={isDonut ? 3 : 1}
               stroke="none"
+              onClick={(entry) => handleLabelClick((entry as { label?: string })?.label)}
+              className={canCrossFilter ? 'cursor-pointer' : undefined}
             >
-              {result.series.map((_, index) => (
-                <Cell key={index} fill={CHART_PALETTE[index % CHART_PALETTE.length]} />
+              {result.series.map((entry, index) => (
+                <Cell
+                  key={index}
+                  fill={CHART_PALETTE[index % CHART_PALETTE.length]}
+                  fillOpacity={cellOpacity(entry.label)}
+                />
               ))}
             </Pie>
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
@@ -189,7 +224,14 @@ export function WidgetChartRenderer({
     return (
       <div className={heightClass}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={result.series} margin={{ top: 10, right: 18, left: 0, bottom: 8 }}>
+          <LineChart
+            data={result.series}
+            margin={{ top: 10, right: 18, left: 0, bottom: 8 }}
+            onClick={(state) => {
+              const label = state?.activeLabel;
+              if (label) handleLabelClick(String(label));
+            }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="#475569" opacity={0.25} />
             <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
@@ -215,7 +257,14 @@ export function WidgetChartRenderer({
     return (
       <div className={heightClass}>
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={result.series} margin={{ top: 10, right: 18, left: 0, bottom: 8 }}>
+          <AreaChart
+            data={result.series}
+            margin={{ top: 10, right: 18, left: 0, bottom: 8 }}
+            onClick={(state) => {
+              const label = state?.activeLabel;
+              if (label) handleLabelClick(String(label));
+            }}
+          >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.55} />
@@ -258,9 +307,19 @@ export function WidgetChartRenderer({
               tickLine={false}
             />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
-            <Bar dataKey="value" name={result.metricName} radius={[0, 6, 6, 0]}>
-              {result.series.map((_, index) => (
-                <Cell key={index} fill={CHART_PALETTE[index % CHART_PALETTE.length]} />
+            <Bar
+              dataKey="value"
+              name={result.metricName}
+              radius={[0, 6, 6, 0]}
+              onClick={(entry) => handleLabelClick((entry as { label?: string })?.label)}
+              className={canCrossFilter ? 'cursor-pointer' : undefined}
+            >
+              {result.series.map((entry, index) => (
+                <Cell
+                  key={index}
+                  fill={CHART_PALETTE[index % CHART_PALETTE.length]}
+                  fillOpacity={cellOpacity(entry.label)}
+                />
               ))}
             </Bar>
           </BarChart>
@@ -277,9 +336,19 @@ export function WidgetChartRenderer({
           <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
           <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
-          <Bar dataKey="value" name={result.metricName} radius={[6, 6, 0, 0]}>
-            {result.series.map((_, index) => (
-              <Cell key={index} fill={CHART_PALETTE[index % CHART_PALETTE.length]} />
+          <Bar
+            dataKey="value"
+            name={result.metricName}
+            radius={[6, 6, 0, 0]}
+            onClick={(entry) => handleLabelClick((entry as { label?: string })?.label)}
+            className={canCrossFilter ? 'cursor-pointer' : undefined}
+          >
+            {result.series.map((entry, index) => (
+              <Cell
+                key={index}
+                fill={CHART_PALETTE[index % CHART_PALETTE.length]}
+                fillOpacity={cellOpacity(entry.label)}
+              />
             ))}
           </Bar>
         </BarChart>

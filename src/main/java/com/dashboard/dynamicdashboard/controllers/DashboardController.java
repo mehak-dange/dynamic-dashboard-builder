@@ -35,6 +35,22 @@ public class DashboardController {
         return ResponseEntity.ok(dashboardService.getDashboardFilters(id, currentUser.getId()));
     }
 
+    @PostMapping("/api/dashboards/{id}/filters")
+    public ResponseEntity<DashboardFilterMetadataResponse> getCascadingDashboardFilters(
+            @PathVariable Long id,
+            @RequestBody(required = false) @Valid MetricExecutionRequest activeFilters,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return ResponseEntity.ok(dashboardService.getCascadingDashboardFilters(id, activeFilters, currentUser.getId()));
+    }
+
+    @PostMapping("/api/dashboards/{id}/duplicate")
+    public ResponseEntity<DashboardResponse> duplicateDashboard(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(dashboardService.duplicateDashboard(id, currentUser.getId()));
+    }
+
     @PutMapping("/api/dashboards/{id}/layout")
     public ResponseEntity<DashboardResponse> updateDashboardLayout(
             @PathVariable Long id,

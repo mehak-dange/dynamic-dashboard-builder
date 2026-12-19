@@ -41,6 +41,7 @@ public class DatasetService {
     private final WidgetConfigRepository widgetRepository;
     private final CsvParserService csvParserService;
     private final DatasetAnalysisService datasetAnalysisService;
+    private final MetricQueryExecutor metricQueryExecutor;
     private final WorkspaceAccessService accessService;
     private final AuditService auditService;
     private final DatasetMapper datasetMapper;
@@ -54,6 +55,7 @@ public class DatasetService {
             WidgetConfigRepository widgetRepository,
             CsvParserService csvParserService,
             DatasetAnalysisService datasetAnalysisService,
+            MetricQueryExecutor metricQueryExecutor,
             WorkspaceAccessService accessService,
             AuditService auditService,
             DatasetMapper datasetMapper) {
@@ -65,6 +67,7 @@ public class DatasetService {
         this.widgetRepository = widgetRepository;
         this.csvParserService = csvParserService;
         this.datasetAnalysisService = datasetAnalysisService;
+        this.metricQueryExecutor = metricQueryExecutor;
         this.accessService = accessService;
         this.auditService = auditService;
         this.datasetMapper = datasetMapper;
@@ -196,51 +199,116 @@ public class DatasetService {
         return buildFilterOptionsForDataset(dataset);
     }
 
+    public List<FilterOptionDto> buildCascadingFilterOptionsForDataset(
+            Dataset dataset,
+            com.dashboard.dynamicdashboard.dto.MetricExecutionRequest activeFilters,
+            MetricService metricService) {
+
+        // Find matching row IDs for each column excluding filters on that column itself
+        Set<String> datasetColNames = dataset.getColumns().stream()
+                .map(c -> c.getNormalizedName().toLowerCase(Locale.ROOT))
+                .collect(java.util.stream.Collectors.toSet());
+
+        List<com.dashboard.dynamicdashboard.dto.MetricFilterDto> applicableFilters = activeFilters.runtimeFilters()
+                .stream()
+                .filter(f -> datasetColNames.contains(f.field().trim().toLowerCase(Locale.ROOT)))
+                .toList();
+
+        DatasetColumn dateCol = null;
+        if (activeFilters.dateField() != null
+                && datasetColNames.contains(activeFilters.dateField().trim().toLowerCase(Locale.ROOT))
+                && (activeFilters.dateFrom() != null || activeFilters.dateTo() != null)) {
+            dateCol = metricService.resolveDateColumn(dataset, activeFilters.dateField());
+        }
+
+        List<FilterOptionDto> options = new ArrayList<>();
+        for (DatasetColumn col : dataset.getColumns()) {
+            String colNorm = col.getNormalizedName().toLowerCase(Locale.ROOT);
+            List<com.dashboard.dynamicdashboard.dto.MetricFilterDto> otherFilters = applicableFilters.stream()
+                    .filter(f -> !f.field().trim().toLowerCase(Locale.ROOT).equals(colNorm))
+                    .toList();
+
+            boolean applyDateHere = dateCol != null && !dateCol.getNormalizedName().equalsIgnoreCase(colNorm);
+            List<Long> matchingRowIds = null;
+            if (!otherFilters.isEmpty() || applyDateHere) {
+                List<MetricQueryExecutor.ValidatedFilter> validated = metricService.validateFilterList(dataset, otherFilters);
+                matchingRowIds = metricQueryExecutor.findMatchingRowIds(
+                        dataset.getId(),
+                        validated,
+                        applyDateHere ? dateCol : null,
+                        applyDateHere ? activeFilters.dateFrom() : null,
+                        applyDateHere ? activeFilters.dateTo() : null
+                );
+            }
+
+            options.add(buildSingleColumnOption(dataset, col, matchingRowIds));
+        }
+        return options;
+    }
+
     public List<FilterOptionDto> buildFilterOptionsForDataset(Dataset dataset) {
         List<FilterOptionDto> options = new ArrayList<>();
         for (DatasetColumn col : dataset.getColumns()) {
-            List<String> distinctValues = List.of();
-            java.math.BigDecimal minNum = null;
-            java.math.BigDecimal maxNum = null;
-            java.time.LocalDate minDate = null;
-            java.time.LocalDate maxDate = null;
-
-            if (col.getDataType() == ColumnDataType.CATEGORICAL || col.getDataType() == ColumnDataType.BOOLEAN) {
-                List<String> rawDistinct = cellRepository.findDistinctTextValuesByColumnId(col.getId());
-                if (rawDistinct.size() <= 100) {
-                    distinctValues = rawDistinct;
-                }
-            } else if (col.isNumeric()) {
-                List<Object[]> bounds = cellRepository.findNumericBoundsByColumnId(col.getId());
-                if (!bounds.isEmpty() && bounds.get(0)[0] != null) {
-                    minNum = (java.math.BigDecimal) bounds.get(0)[0];
-                    maxNum = (java.math.BigDecimal) bounds.get(0)[1];
-                }
-            } else if (col.isDateCompatible()) {
-                List<Object[]> bounds = cellRepository.findDateBoundsByColumnId(col.getId());
-                if (!bounds.isEmpty() && bounds.get(0)[0] != null) {
-                    minDate = (java.time.LocalDate) bounds.get(0)[0];
-                    maxDate = (java.time.LocalDate) bounds.get(0)[1];
-                }
-            }
-
-            options.add(new FilterOptionDto(
-                    dataset.getId(),
-                    dataset.getName(),
-                    col.getColumnName(),
-                    col.getNormalizedName(),
-                    col.getDataType(),
-                    col.isNumeric(),
-                    col.isCategorical(),
-                    col.isDateCompatible(),
-                    distinctValues,
-                    minNum,
-                    maxNum,
-                    minDate,
-                    maxDate
-            ));
+            options.add(buildSingleColumnOption(dataset, col, null));
         }
         return options;
+    }
+
+    private FilterOptionDto buildSingleColumnOption(Dataset dataset, DatasetColumn col, List<Long> matchingRowIds) {
+        List<String> distinctValues = List.of();
+        java.math.BigDecimal minNum = null;
+        java.math.BigDecimal maxNum = null;
+        java.time.LocalDate minDate = null;
+        java.time.LocalDate maxDate = null;
+
+        if (matchingRowIds != null && matchingRowIds.isEmpty()) {
+            return new FilterOptionDto(
+                    dataset.getId(), dataset.getName(), col.getColumnName(), col.getNormalizedName(),
+                    col.getDataType(), col.isNumeric(), col.isCategorical(), col.isDateCompatible(),
+                    distinctValues, null, null, null, null
+            );
+        }
+
+        if (col.getDataType() == ColumnDataType.CATEGORICAL || col.getDataType() == ColumnDataType.BOOLEAN) {
+            List<String> rawDistinct = matchingRowIds == null
+                    ? cellRepository.findDistinctTextValuesByColumnId(col.getId())
+                    : cellRepository.findDistinctTextValuesByColumnIdAndRowIds(col.getId(), matchingRowIds);
+            if (rawDistinct.size() <= 100) {
+                distinctValues = rawDistinct;
+            }
+        } else if (col.isNumeric()) {
+            List<Object[]> bounds = matchingRowIds == null
+                    ? cellRepository.findNumericBoundsByColumnId(col.getId())
+                    : cellRepository.findNumericBoundsByColumnIdAndRowIds(col.getId(), matchingRowIds);
+            if (!bounds.isEmpty() && bounds.get(0)[0] != null) {
+                minNum = (java.math.BigDecimal) bounds.get(0)[0];
+                maxNum = (java.math.BigDecimal) bounds.get(0)[1];
+            }
+        } else if (col.isDateCompatible()) {
+            List<Object[]> bounds = matchingRowIds == null
+                    ? cellRepository.findDateBoundsByColumnId(col.getId())
+                    : cellRepository.findDateBoundsByColumnIdAndRowIds(col.getId(), matchingRowIds);
+            if (!bounds.isEmpty() && bounds.get(0)[0] != null) {
+                minDate = (java.time.LocalDate) bounds.get(0)[0];
+                maxDate = (java.time.LocalDate) bounds.get(0)[1];
+            }
+        }
+
+        return new FilterOptionDto(
+                dataset.getId(),
+                dataset.getName(),
+                col.getColumnName(),
+                col.getNormalizedName(),
+                col.getDataType(),
+                col.isNumeric(),
+                col.isCategorical(),
+                col.isDateCompatible(),
+                distinctValues,
+                minNum,
+                maxNum,
+                minDate,
+                maxDate
+        );
     }
 
     @Transactional(readOnly = true)

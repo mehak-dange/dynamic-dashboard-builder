@@ -1,0 +1,181 @@
+Order ID,Order Date,Region,Product,Category,Customer Type,Sales Channel,Quantity,Unit Price,Total Sales
+RS-0001,2026-07-01,West,Smart Notebook,Office Supplies,Enterprise,Online,1,45.0,45.0
+RS-0002,2026-07-02,East,Standing Desk,Furniture,Enterprise,Online,6,560.0,3360.0
+RS-0003,2026-07-03,North,Ergonomic Chair,Furniture,New,Offline,4,310.0,1240.0
+RS-0004,2026-07-04,North,Laptop Pro,Electronics,New,Online,6,1150.0,6900.0
+RS-0005,2026-07-05,South,Smart Notebook,Office Supplies,Returning,Online,8,45.0,360.0
+RS-0006,2026-07-06,North,4K Monitor,Electronics,Returning,Offline,4,420.0,1680.0
+RS-0007,2026-07-07,South,Wireless Earbuds,Electronics,New,Online,7,135.0,945.0
+RS-0008,2026-07-08,South,Smart Notebook,Office Supplies,Returning,Online,3,45.0,135.0
+RS-0009,2026-07-09,West,Ergonomic Chair,Furniture,New,Offline,3,310.0,930.0
+RS-0010,2026-07-10,East,Smart Notebook,Office Supplies,Enterprise,Online,3,45.0,135.0
+RS-0011,2026-07-11,South,Smart Notebook,Office Supplies,Returning,Online,1,45.0,45.0
+RS-0012,2026-07-12,East,Laptop Pro,Electronics,New,Offline,7,1150.0,8050.0
+RS-0013,2026-07-12,East,Ergonomic Chair,Furniture,New,Online,2,310.0,620.0
+RS-0014,2026-07-13,North,4K Monitor,Electronics,Enterprise,Online,7,420.0,2940.0
+RS-0015,2026-07-14,North,Laptop Pro,Electronics,New,Offline,5,1150.0,5750.0
+RS-0016,2026-07-15,South,Smart Notebook,Office Supplies,New,Online,2,45.0,90.0
+RS-0017,2026-07-16,West,Wireless Earbuds,Electronics,Returning,Online,2,135.0,270.0
+RS-0018,2026-07-17,East,Smart Notebook,Office Supplies,Returning,Offline,2,45.0,90.0
+RS-0019,2026-07-18,North,Laptop Pro,Electronics,New,Online,6,1150.0,6900.0
+RS-0020,2026-07-19,East,Laptop Pro,Electronics,Enterprise,Online,8,1150.0,9200.0
+RS-0021,2026-07-20,South,4K Monitor,Electronics,New,Offline,1,420.0,420.0
+RS-0022,2026-07-21,West,Ergonomic Chair,Furniture,Enterprise,Online,7,310.0,2170.0
+RS-0023,2026-07-22,South,Wireless Earbuds,Electronics,Enterprise,Online,6,135.0,810.0
+RS-0024,2026-07-23,North,Standing Desk,Furniture,Returning,Offline,8,560.0,4480.0
+RS-0025,2026-07-23,South,4K Monitor,Electronics,New,Online,5,420.0,2100.0
+RS-0026,2026-07-24,East,Desk Organizer,Office Supplies,Returning,Online,7,28.0,196.0
+RS-0027,2026-07-25,South,Standing Desk,Furniture,Returning,Offline,1,560.0,560.0
+RS-0028,2026-07-26,South,Laptop Pro,Electronics,New,Online,3,1150.0,3450.0
+RS-0029,2026-07-27,South,Wireless Earbuds,Electronics,Returning,Online,3,135.0,405.0
+RS-0030,2026-07-28,West,Smart Notebook,Office Supplies,Returning,Offline,1,45.0,45.0
+RS-0031,2026-07-29,West,Smart Notebook,Office Supplies,Enterprise,Online,3,45.0,135.0
+RS-0032,2026-07-30,East,Desk Organizer,Office Supplies,Returning,Online,3,28.0,84.0
+RS-0033,2026-07-31,East,Desk Organizer,Office Supplies,Returning,Offline,6,28.0,168.0
+RS-0034,2026-08-01,West,Smart Notebook,Office Supplies,Enterprise,Online,7,45.0,315.0
+RS-0035,2026-08-02,West,Ergonomic Chair,Furniture,Enterprise,Online,1,310.0,310.0
+RS-0036,2026-08-03,East,Ergonomic Chair,Furniture,Returning,Offline,6,310.0,1860.0
+RS-0037,2026-08-03,West,4K Monitor,Electronics,New,Online,4,420.0,1680.0
+RS-0038,2026-08-04,West,Wireless Earbuds,Electronics,Enterprise,Online,4,135.0,540.0
+RS-0039,2026-08-05,South,Ergonomic Chair,Furniture,Returning,Offline,7,310.0,2170.0
+RS-0040,2026-08-06,East,Smart Notebook,Office Supplies,Enterprise,Online,6,45.0,270.0
+RS-0041,2026-08-07,East,Ergonomic Chair,Furniture,Returning,Online,3,310.0,930.0
+RS-0042,2026-08-08,West,Smart Notebook,Office Supplies,Returning,Offline,3,45.0,135.0
+RS-0043,2026-08-09,South,Ergonomic Chair,Furniture,New,Online,8,310.0,2480.0
+RS-0044,2026-08-10,North,4K Monitor,Electronics,Enterprise,Online,8,420.0,3360.0
+RS-0045,2026-08-11,South,Wireless Earbuds,Electronics,Returning,Offline,7,135.0,945.0
+RS-0046,2026-08-12,North,4K Monitor,Electronics,New,Online,2,420.0,840.0
+RS-0047,2026-08-13,West,Laptop Pro,Electronics,Returning,Online,8,1150.0,9200.0
+RS-0048,2026-08-14,North,Smart Notebook,Office Supplies,New,Offline,3,45.0,135.0
+RS-0049,2026-08-14,West,Desk Organizer,Office Supplies,New,Online,3,28.0,84.0
+RS-0050,2026-08-15,North,Desk Organizer,Office Supplies,Returning,Online,3,28.0,84.0
+RS-0051,2026-08-16,West,Laptop Pro,Electronics,New,Offline,8,1150.0,9200.0
+RS-0052,2026-08-17,East,Desk Organizer,Office Supplies,New,Online,6,28.0,168.0
+RS-0053,2026-08-18,East,Desk Organizer,Office Supplies,Returning,Online,1,28.0,28.0
+RS-0054,2026-08-19,North,Ergonomic Chair,Furniture,New,Offline,5,310.0,1550.0
+RS-0055,2026-08-20,South,Smart Notebook,Office Supplies,Enterprise,Online,7,45.0,315.0
+RS-0056,2026-08-21,East,Wireless Earbuds,Electronics,Enterprise,Online,3,135.0,405.0
+RS-0057,2026-08-22,South,4K Monitor,Electronics,New,Offline,8,420.0,3360.0
+RS-0058,2026-08-23,West,Smart Notebook,Office Supplies,New,Online,6,45.0,270.0
+RS-0059,2026-08-24,North,4K Monitor,Electronics,Returning,Online,2,420.0,840.0
+RS-0060,2026-08-25,South,4K Monitor,Electronics,New,Offline,6,420.0,2520.0
+RS-0061,2026-08-25,South,Laptop Pro,Electronics,Enterprise,Online,4,1150.0,4600.0
+RS-0062,2026-08-26,East,Laptop Pro,Electronics,Returning,Online,8,1150.0,9200.0
+RS-0063,2026-08-27,West,Ergonomic Chair,Furniture,New,Offline,6,310.0,1860.0
+RS-0064,2026-08-28,East,Standing Desk,Furniture,New,Online,2,560.0,1120.0
+RS-0065,2026-08-29,West,Wireless Earbuds,Electronics,Returning,Online,8,135.0,1080.0
+RS-0066,2026-08-30,North,Wireless Earbuds,Electronics,New,Offline,1,135.0,135.0
+RS-0067,2026-08-31,North,Standing Desk,Furniture,Enterprise,Online,7,560.0,3920.0
+RS-0068,2026-09-01,North,4K Monitor,Electronics,Enterprise,Online,6,420.0,2520.0
+RS-0069,2026-09-02,South,Standing Desk,Furniture,New,Offline,4,560.0,2240.0
+RS-0070,2026-09-03,East,Smart Notebook,Office Supplies,Enterprise,Online,5,45.0,225.0
+RS-0071,2026-09-04,North,Smart Notebook,Office Supplies,Returning,Online,7,45.0,315.0
+RS-0072,2026-09-05,South,Desk Organizer,Office Supplies,New,Offline,4,28.0,112.0
+RS-0073,2026-09-05,South,Desk Organizer,Office Supplies,New,Online,2,28.0,56.0
+RS-0074,2026-09-06,West,4K Monitor,Electronics,Returning,Online,2,420.0,840.0
+RS-0075,2026-09-07,West,Smart Notebook,Office Supplies,New,Offline,6,45.0,270.0
+RS-0076,2026-09-08,East,Laptop Pro,Electronics,New,Online,8,1150.0,9200.0
+RS-0077,2026-09-09,South,Laptop Pro,Electronics,Enterprise,Online,6,1150.0,6900.0
+RS-0078,2026-09-10,West,4K Monitor,Electronics,Returning,Offline,5,420.0,2100.0
+RS-0079,2026-09-11,North,Desk Organizer,Office Supplies,New,Online,4,28.0,112.0
+RS-0080,2026-09-12,South,Wireless Earbuds,Electronics,Enterprise,Online,6,135.0,810.0
+RS-0081,2026-09-13,South,Wireless Earbuds,Electronics,Returning,Offline,4,135.0,540.0
+RS-0082,2026-09-14,North,Desk Organizer,Office Supplies,New,Online,2,28.0,56.0
+RS-0083,2026-09-15,West,Standing Desk,Furniture,Enterprise,Online,4,560.0,2240.0
+RS-0084,2026-09-16,East,Desk Organizer,Office Supplies,New,Offline,3,28.0,84.0
+RS-0085,2026-09-16,East,Ergonomic Chair,Furniture,Enterprise,Online,8,310.0,2480.0
+RS-0086,2026-09-17,East,Standing Desk,Furniture,Returning,Online,3,560.0,1680.0
+RS-0087,2026-09-18,North,Laptop Pro,Electronics,Returning,Offline,5,1150.0,5750.0
+RS-0088,2026-09-19,North,Wireless Earbuds,Electronics,Enterprise,Online,1,135.0,135.0
+RS-0089,2026-09-20,South,Standing Desk,Furniture,Returning,Online,3,560.0,1680.0
+RS-0090,2026-09-21,West,Smart Notebook,Office Supplies,Returning,Offline,6,45.0,270.0
+RS-0091,2026-09-22,South,Laptop Pro,Electronics,Enterprise,Online,2,1150.0,2300.0
+RS-0092,2026-09-23,South,Ergonomic Chair,Furniture,Returning,Online,3,310.0,930.0
+RS-0093,2026-09-24,West,4K Monitor,Electronics,New,Offline,1,420.0,420.0
+RS-0094,2026-09-25,West,Wireless Earbuds,Electronics,New,Online,7,135.0,945.0
+RS-0095,2026-09-26,North,Wireless Earbuds,Electronics,Returning,Online,5,135.0,675.0
+RS-0096,2026-09-27,North,Laptop Pro,Electronics,New,Offline,2,1150.0,2300.0
+RS-0097,2026-09-27,South,Wireless Earbuds,Electronics,Enterprise,Online,6,135.0,810.0
+RS-0098,2026-09-28,North,Wireless Earbuds,Electronics,Returning,Online,1,135.0,135.0
+RS-0099,2026-09-29,South,Standing Desk,Furniture,New,Offline,4,560.0,2240.0
+RS-0100,2026-09-30,North,Wireless Earbuds,Electronics,New,Online,5,135.0,675.0
+RS-0101,2026-10-01,East,Wireless Earbuds,Electronics,Enterprise,Online,6,135.0,810.0
+RS-0102,2026-10-02,West,Desk Organizer,Office Supplies,New,Offline,4,28.0,112.0
+RS-0103,2026-10-03,West,Standing Desk,Furniture,New,Online,4,560.0,2240.0
+RS-0104,2026-10-04,South,Laptop Pro,Electronics,Returning,Online,1,1150.0,1150.0
+RS-0105,2026-10-05,South,Ergonomic Chair,Furniture,Returning,Offline,1,310.0,310.0
+RS-0106,2026-10-06,West,Smart Notebook,Office Supplies,Enterprise,Online,7,45.0,315.0
+RS-0107,2026-10-07,South,Wireless Earbuds,Electronics,Enterprise,Online,8,135.0,1080.0
+RS-0108,2026-10-08,North,Smart Notebook,Office Supplies,New,Offline,2,45.0,90.0
+RS-0109,2026-10-08,East,Ergonomic Chair,Furniture,New,Online,4,310.0,1240.0
+RS-0110,2026-10-09,North,Laptop Pro,Electronics,Returning,Online,2,1150.0,2300.0
+RS-0111,2026-10-10,West,Ergonomic Chair,Furniture,New,Offline,6,310.0,1860.0
+RS-0112,2026-10-11,North,Standing Desk,Furniture,New,Online,3,560.0,1680.0
+RS-0113,2026-10-12,South,Ergonomic Chair,Furniture,Enterprise,Online,8,310.0,2480.0
+RS-0114,2026-10-13,West,Wireless Earbuds,Electronics,Returning,Offline,7,135.0,945.0
+RS-0115,2026-10-14,North,Laptop Pro,Electronics,New,Online,4,1150.0,4600.0
+RS-0116,2026-10-15,North,Wireless Earbuds,Electronics,Enterprise,Online,1,135.0,135.0
+RS-0117,2026-10-16,South,Standing Desk,Furniture,New,Offline,4,560.0,2240.0
+RS-0118,2026-10-17,East,Wireless Earbuds,Electronics,Enterprise,Online,1,135.0,135.0
+RS-0119,2026-10-18,North,Standing Desk,Furniture,Returning,Online,5,560.0,2800.0
+RS-0120,2026-10-19,North,Standing Desk,Furniture,New,Offline,6,560.0,3360.0
+RS-0121,2026-10-19,West,4K Monitor,Electronics,Enterprise,Online,1,420.0,420.0
+RS-0122,2026-10-20,East,Standing Desk,Furniture,Returning,Online,4,560.0,2240.0
+RS-0123,2026-10-21,West,Desk Organizer,Office Supplies,New,Offline,3,28.0,84.0
+RS-0124,2026-10-22,South,Wireless Earbuds,Electronics,New,Online,6,135.0,810.0
+RS-0125,2026-10-23,East,Standing Desk,Furniture,Enterprise,Online,7,560.0,3920.0
+RS-0126,2026-10-24,North,Smart Notebook,Office Supplies,Returning,Offline,7,45.0,315.0
+RS-0127,2026-10-25,South,Wireless Earbuds,Electronics,Enterprise,Online,1,135.0,135.0
+RS-0128,2026-10-26,East,Wireless Earbuds,Electronics,Enterprise,Online,3,135.0,405.0
+RS-0129,2026-10-27,East,4K Monitor,Electronics,New,Offline,6,420.0,2520.0
+RS-0130,2026-10-28,West,Laptop Pro,Electronics,New,Online,8,1150.0,9200.0
+RS-0131,2026-10-29,West,Ergonomic Chair,Furniture,Enterprise,Online,8,310.0,2480.0
+RS-0132,2026-10-30,North,Desk Organizer,Office Supplies,New,Offline,5,28.0,140.0
+RS-0133,2026-10-30,South,Smart Notebook,Office Supplies,Enterprise,Online,4,45.0,180.0
+RS-0134,2026-10-31,West,Smart Notebook,Office Supplies,Enterprise,Online,2,45.0,90.0
+RS-0135,2026-11-01,West,Smart Notebook,Office Supplies,Returning,Offline,5,45.0,225.0
+RS-0136,2026-11-02,South,Wireless Earbuds,Electronics,Enterprise,Online,1,135.0,135.0
+RS-0137,2026-11-03,West,Laptop Pro,Electronics,Returning,Online,5,1150.0,5750.0
+RS-0138,2026-11-04,North,Wireless Earbuds,Electronics,Returning,Offline,8,135.0,1080.0
+RS-0139,2026-11-05,West,Laptop Pro,Electronics,New,Online,6,1150.0,6900.0
+RS-0140,2026-11-06,East,Laptop Pro,Electronics,Enterprise,Online,6,1150.0,6900.0
+RS-0141,2026-11-07,South,Smart Notebook,Office Supplies,Returning,Offline,4,45.0,180.0
+RS-0142,2026-11-08,West,Desk Organizer,Office Supplies,Enterprise,Online,2,28.0,56.0
+RS-0143,2026-11-09,West,Desk Organizer,Office Supplies,Enterprise,Online,1,28.0,28.0
+RS-0144,2026-11-10,East,Standing Desk,Furniture,Returning,Offline,1,560.0,560.0
+RS-0145,2026-11-10,West,Ergonomic Chair,Furniture,Enterprise,Online,7,310.0,2170.0
+RS-0146,2026-11-11,East,4K Monitor,Electronics,Enterprise,Online,6,420.0,2520.0
+RS-0147,2026-11-12,South,Ergonomic Chair,Furniture,New,Offline,2,310.0,620.0
+RS-0148,2026-11-13,South,Standing Desk,Furniture,New,Online,6,560.0,3360.0
+RS-0149,2026-11-14,West,Desk Organizer,Office Supplies,Returning,Online,7,28.0,196.0
+RS-0150,2026-11-15,North,Standing Desk,Furniture,New,Offline,1,560.0,560.0
+RS-0151,2026-11-16,North,Laptop Pro,Electronics,Enterprise,Online,2,1150.0,2300.0
+RS-0152,2026-11-17,South,Desk Organizer,Office Supplies,Returning,Online,2,28.0,56.0
+RS-0153,2026-11-18,West,Wireless Earbuds,Electronics,New,Offline,2,135.0,270.0
+RS-0154,2026-11-19,North,4K Monitor,Electronics,New,Online,2,420.0,840.0
+RS-0155,2026-11-20,West,Wireless Earbuds,Electronics,Returning,Online,8,135.0,1080.0
+RS-0156,2026-11-21,South,4K Monitor,Electronics,New,Offline,6,420.0,2520.0
+RS-0157,2026-11-21,East,Wireless Earbuds,Electronics,Enterprise,Online,3,135.0,405.0
+RS-0158,2026-11-22,North,Wireless Earbuds,Electronics,Enterprise,Online,6,135.0,810.0
+RS-0159,2026-11-23,West,Desk Organizer,Office Supplies,Returning,Offline,4,28.0,112.0
+RS-0160,2026-11-24,South,Ergonomic Chair,Furniture,New,Online,8,310.0,2480.0
+RS-0161,2026-11-25,West,Wireless Earbuds,Electronics,Returning,Online,7,135.0,945.0
+RS-0162,2026-11-26,North,Laptop Pro,Electronics,New,Offline,6,1150.0,6900.0
+RS-0163,2026-11-27,West,Standing Desk,Furniture,New,Online,7,560.0,3920.0
+RS-0164,2026-11-28,East,Desk Organizer,Office Supplies,Enterprise,Online,2,28.0,56.0
+RS-0165,2026-11-29,South,4K Monitor,Electronics,Returning,Offline,8,420.0,3360.0
+RS-0166,2026-11-30,West,Wireless Earbuds,Electronics,Enterprise,Online,2,135.0,270.0
+RS-0167,2026-12-01,South,Desk Organizer,Office Supplies,Returning,Online,4,28.0,112.0
+RS-0168,2026-12-02,South,Smart Notebook,Office Supplies,New,Offline,2,45.0,90.0
+RS-0169,2026-12-02,West,Laptop Pro,Electronics,New,Online,2,1150.0,2300.0
+RS-0170,2026-12-03,West,Desk Organizer,Office Supplies,Returning,Online,7,28.0,196.0
+RS-0171,2026-12-04,North,Ergonomic Chair,Furniture,New,Offline,4,310.0,1240.0
+RS-0172,2026-12-05,South,Smart Notebook,Office Supplies,Enterprise,Online,7,45.0,315.0
+RS-0173,2026-12-06,East,Laptop Pro,Electronics,Enterprise,Online,4,1150.0,4600.0
+RS-0174,2026-12-07,West,Desk Organizer,Office Supplies,New,Offline,4,28.0,112.0
+RS-0175,2026-12-08,West,Standing Desk,Furniture,New,Online,1,560.0,560.0
+RS-0176,2026-12-09,East,Wireless Earbuds,Electronics,Returning,Online,3,135.0,405.0
+RS-0177,2026-12-10,East,Desk Organizer,Office Supplies,Returning,Offline,4,28.0,112.0
+RS-0178,2026-12-11,East,Desk Organizer,Office Supplies,Enterprise,Online,2,28.0,56.0
+RS-0179,2026-12-12,South,Standing Desk,Furniture,Returning,Online,4,560.0,2240.0
+RS-0180,2026-12-13,North,Desk Organizer,Office Supplies,New,Offline,2,28.0,56.0

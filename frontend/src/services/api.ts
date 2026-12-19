@@ -161,6 +161,10 @@ export const dashboardService = {
     (await apiClient.put<Dashboard>(`/api/dashboards/${id}`, payload)).data,
   getFilters: async (id: number) =>
     (await apiClient.get<DashboardFilterMetadata>(`/api/dashboards/${id}/filters`)).data,
+  getCascadingFilters: async (id: number, payload: MetricExecutionPayload) =>
+    (await apiClient.post<DashboardFilterMetadata>(`/api/dashboards/${id}/filters`, payload)).data,
+  duplicate: async (id: number) =>
+    (await apiClient.post<Dashboard>(`/api/dashboards/${id}/duplicate`)).data,
   saveLayout: async (id: number, updates: WidgetLayoutUpdate[]) =>
     (await apiClient.put<Dashboard>(`/api/dashboards/${id}/layout`, updates)).data,
   remove: async (id: number) => {
@@ -175,10 +179,14 @@ export const dashboardService = {
   },
   refreshWidget: async (widgetId: number, payload?: MetricExecutionPayload) =>
     (await apiClient.post<MetricResult>(`/api/widgets/${widgetId}/refresh`, payload ?? { forceRefresh: true })).data,
-  downloadExport: async (dashboardId: number, format: 'csv' | 'excel') => {
-    const response = await apiClient.get<Blob>(`/api/dashboards/${dashboardId}/export/${format}`, {
-      responseType: 'blob',
-    });
+  downloadExport: async (dashboardId: number, format: 'csv' | 'excel', filterPayload?: MetricExecutionPayload) => {
+    const response = filterPayload
+      ? await apiClient.post<Blob>(`/api/dashboards/${dashboardId}/export/${format}`, filterPayload, {
+          responseType: 'blob',
+        })
+      : await apiClient.get<Blob>(`/api/dashboards/${dashboardId}/export/${format}`, {
+          responseType: 'blob',
+        });
     const disposition = response.headers['content-disposition'] as string | undefined;
     const match = disposition?.match(/filename="?([^"]+)"?/i);
     const fallbackName = `dashboard-${dashboardId}.${format === 'excel' ? 'xlsx' : 'csv'}`;

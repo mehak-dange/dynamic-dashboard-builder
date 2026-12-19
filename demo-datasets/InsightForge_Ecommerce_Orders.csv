@@ -1,0 +1,201 @@
+Order ID,Order Date,Customer,Product,Category,Quantity,Unit Price,Discount,Revenue,Payment Method,Order Status
+EC-0001,2026-07-01,Metro Hub,NoiseCancel Headphones,Electronics,3,180.0,5.0,535.0,UPI,Completed
+EC-0002,2026-07-02,Lumen Systems,Espresso Brewer,Home & Kitchen,2,290.0,25.0,555.0,Net Banking,Completed
+EC-0003,2026-07-03,Delta Mart,Adjustable Dumbbells,Fitness,2,195.0,5.0,385.0,Wallet,Shipped
+EC-0004,2026-07-04,Crestline Tech,NoiseCancel Headphones,Electronics,3,180.0,0.0,540.0,Credit Card,Processing
+EC-0005,2026-07-05,BlueWave Retail,Espresso Brewer,Home & Kitchen,2,290.0,5.0,575.0,UPI,Cancelled
+EC-0006,2026-07-06,Fusion Goods,NoiseCancel Headphones,Electronics,1,180.0,5.0,175.0,Net Banking,Completed
+EC-0007,2026-07-06,Delta Mart,Air Purifier,Home & Kitchen,1,210.0,25.0,185.0,Wallet,Completed
+EC-0008,2026-07-07,Kite Traders,Yoga Mat Pro,Fitness,4,55.0,0.0,220.0,Credit Card,Completed
+EC-0009,2026-07-08,Kite Traders,Adjustable Dumbbells,Fitness,2,195.0,15.0,375.0,UPI,Shipped
+EC-0010,2026-07-09,Jupiter Supply,Running Sneakers,Apparel,3,110.0,5.0,325.0,Net Banking,Processing
+EC-0011,2026-07-10,Kite Traders,Smartwatch X2,Electronics,3,240.0,5.0,715.0,Wallet,Completed
+EC-0012,2026-07-11,Delta Mart,Smartwatch X2,Electronics,1,240.0,0.0,240.0,Credit Card,Completed
+EC-0013,2026-07-12,Lumen Systems,Yoga Mat Pro,Fitness,2,55.0,5.0,105.0,UPI,Completed
+EC-0014,2026-07-12,Metro Hub,Adjustable Dumbbells,Fitness,1,195.0,10.0,185.0,Net Banking,Shipped
+EC-0015,2026-07-13,Crestline Tech,NoiseCancel Headphones,Electronics,1,180.0,20.0,160.0,Wallet,Shipped
+EC-0016,2026-07-14,Horizon Labs,Running Sneakers,Apparel,5,110.0,0.0,550.0,Credit Card,Processing
+EC-0017,2026-07-15,Kite Traders,Espresso Brewer,Home & Kitchen,1,290.0,20.0,270.0,UPI,Completed
+EC-0018,2026-07-16,Acme Corp,Espresso Brewer,Home & Kitchen,5,290.0,15.0,1435.0,Net Banking,Completed
+EC-0019,2026-07-17,Evergreen Co,Smartwatch X2,Electronics,5,240.0,25.0,1175.0,Wallet,Completed
+EC-0020,2026-07-18,Jupiter Supply,NoiseCancel Headphones,Electronics,2,180.0,0.0,360.0,Credit Card,Processing
+EC-0021,2026-07-18,Kite Traders,Yoga Mat Pro,Fitness,1,55.0,15.0,40.0,UPI,Processing
+EC-0022,2026-07-19,Jupiter Supply,Air Purifier,Home & Kitchen,1,210.0,30.0,180.0,Net Banking,Cancelled
+EC-0023,2026-07-20,Horizon Labs,Yoga Mat Pro,Fitness,5,55.0,15.0,260.0,Wallet,Completed
+EC-0024,2026-07-21,Jupiter Supply,Adjustable Dumbbells,Fitness,1,195.0,0.0,195.0,Credit Card,Completed
+EC-0025,2026-07-22,Metro Hub,NoiseCancel Headphones,Electronics,1,180.0,25.0,155.0,UPI,Shipped
+EC-0026,2026-07-23,Jupiter Supply,NoiseCancel Headphones,Electronics,1,180.0,5.0,175.0,Net Banking,Shipped
+EC-0027,2026-07-23,Kite Traders,Winter Parka,Apparel,1,165.0,5.0,160.0,Wallet,Cancelled
+EC-0028,2026-07-24,Kite Traders,Espresso Brewer,Home & Kitchen,2,290.0,0.0,580.0,Credit Card,Completed
+EC-0029,2026-07-25,Evergreen Co,Adjustable Dumbbells,Fitness,1,195.0,20.0,175.0,UPI,Completed
+EC-0030,2026-07-26,Lumen Systems,Yoga Mat Pro,Fitness,1,55.0,10.0,45.0,Net Banking,Completed
+EC-0031,2026-07-27,Lumen Systems,Yoga Mat Pro,Fitness,4,55.0,15.0,205.0,Wallet,Shipped
+EC-0032,2026-07-28,Acme Corp,Winter Parka,Apparel,5,165.0,0.0,825.0,Credit Card,Processing
+EC-0033,2026-07-29,Indigo Stores,Running Sneakers,Apparel,3,110.0,5.0,325.0,UPI,Processing
+EC-0034,2026-07-29,Metro Hub,NoiseCancel Headphones,Electronics,5,180.0,25.0,875.0,Net Banking,Completed
+EC-0035,2026-07-30,Delta Mart,Smartwatch X2,Electronics,2,240.0,10.0,470.0,Wallet,Completed
+EC-0036,2026-07-31,Crestline Tech,Running Sneakers,Apparel,2,110.0,0.0,220.0,Credit Card,Completed
+EC-0037,2026-08-01,Indigo Stores,Winter Parka,Apparel,3,165.0,20.0,475.0,UPI,Shipped
+EC-0038,2026-08-02,Jupiter Supply,Running Sneakers,Apparel,1,110.0,15.0,95.0,Net Banking,Processing
+EC-0039,2026-08-03,Metro Hub,Air Purifier,Home & Kitchen,5,210.0,20.0,1030.0,Wallet,Cancelled
+EC-0040,2026-08-04,Crestline Tech,Adjustable Dumbbells,Fitness,2,195.0,0.0,390.0,Credit Card,Cancelled
+EC-0041,2026-08-04,Jupiter Supply,Running Sneakers,Apparel,3,110.0,10.0,320.0,UPI,Cancelled
+EC-0042,2026-08-05,Delta Mart,Air Purifier,Home & Kitchen,5,210.0,25.0,1025.0,Net Banking,Completed
+EC-0043,2026-08-06,Delta Mart,Running Sneakers,Apparel,1,110.0,20.0,90.0,Wallet,Shipped
+EC-0044,2026-08-07,BlueWave Retail,Smartwatch X2,Electronics,4,240.0,0.0,960.0,Credit Card,Processing
+EC-0045,2026-08-08,Fusion Goods,Running Sneakers,Apparel,4,110.0,15.0,425.0,UPI,Cancelled
+EC-0046,2026-08-09,Horizon Labs,Smartwatch X2,Electronics,4,240.0,10.0,950.0,Net Banking,Cancelled
+EC-0047,2026-08-09,Kite Traders,NoiseCancel Headphones,Electronics,3,180.0,10.0,530.0,Wallet,Cancelled
+EC-0048,2026-08-10,Fusion Goods,Espresso Brewer,Home & Kitchen,4,290.0,0.0,1160.0,Credit Card,Completed
+EC-0049,2026-08-11,Evergreen Co,Air Purifier,Home & Kitchen,1,210.0,20.0,190.0,UPI,Completed
+EC-0050,2026-08-12,Fusion Goods,Espresso Brewer,Home & Kitchen,3,290.0,25.0,845.0,Net Banking,Completed
+EC-0051,2026-08-13,BlueWave Retail,Air Purifier,Home & Kitchen,3,210.0,30.0,600.0,Wallet,Processing
+EC-0052,2026-08-14,Evergreen Co,Yoga Mat Pro,Fitness,2,55.0,0.0,110.0,Credit Card,Processing
+EC-0053,2026-08-15,Lumen Systems,Winter Parka,Apparel,3,165.0,10.0,485.0,UPI,Completed
+EC-0054,2026-08-15,Lumen Systems,NoiseCancel Headphones,Electronics,1,180.0,10.0,170.0,Net Banking,Completed
+EC-0055,2026-08-16,Fusion Goods,Running Sneakers,Apparel,4,110.0,5.0,435.0,Wallet,Shipped
+EC-0056,2026-08-17,Acme Corp,Winter Parka,Apparel,5,165.0,0.0,825.0,Credit Card,Completed
+EC-0057,2026-08-18,Lumen Systems,Smartwatch X2,Electronics,4,240.0,20.0,940.0,UPI,Shipped
+EC-0058,2026-08-19,Fusion Goods,Winter Parka,Apparel,5,165.0,25.0,800.0,Net Banking,Completed
+EC-0059,2026-08-20,Evergreen Co,Air Purifier,Home & Kitchen,2,210.0,25.0,395.0,Wallet,Completed
+EC-0060,2026-08-21,Delta Mart,Running Sneakers,Apparel,4,110.0,0.0,440.0,Credit Card,Completed
+EC-0061,2026-08-21,Crestline Tech,Running Sneakers,Apparel,2,110.0,15.0,205.0,UPI,Completed
+EC-0062,2026-08-22,Kite Traders,Espresso Brewer,Home & Kitchen,1,290.0,15.0,275.0,Net Banking,Processing
+EC-0063,2026-08-23,Metro Hub,Yoga Mat Pro,Fitness,5,55.0,5.0,270.0,Wallet,Processing
+EC-0064,2026-08-24,Horizon Labs,Yoga Mat Pro,Fitness,3,55.0,0.0,165.0,Credit Card,Processing
+EC-0065,2026-08-25,Metro Hub,Espresso Brewer,Home & Kitchen,3,290.0,30.0,840.0,UPI,Completed
+EC-0066,2026-08-26,BlueWave Retail,Yoga Mat Pro,Fitness,5,55.0,30.0,245.0,Net Banking,Completed
+EC-0067,2026-08-26,Jupiter Supply,Air Purifier,Home & Kitchen,2,210.0,25.0,395.0,Wallet,Completed
+EC-0068,2026-08-27,Fusion Goods,NoiseCancel Headphones,Electronics,4,180.0,0.0,720.0,Credit Card,Processing
+EC-0069,2026-08-28,Metro Hub,Adjustable Dumbbells,Fitness,2,195.0,5.0,385.0,UPI,Cancelled
+EC-0070,2026-08-29,Evergreen Co,Air Purifier,Home & Kitchen,2,210.0,30.0,390.0,Net Banking,Cancelled
+EC-0071,2026-08-30,Delta Mart,Air Purifier,Home & Kitchen,1,210.0,15.0,195.0,Wallet,Completed
+EC-0072,2026-08-31,Jupiter Supply,Air Purifier,Home & Kitchen,1,210.0,0.0,210.0,Credit Card,Completed
+EC-0073,2026-09-01,BlueWave Retail,Yoga Mat Pro,Fitness,2,55.0,25.0,85.0,UPI,Completed
+EC-0074,2026-09-01,Evergreen Co,Yoga Mat Pro,Fitness,4,55.0,25.0,195.0,Net Banking,Completed
+EC-0075,2026-09-02,Fusion Goods,Espresso Brewer,Home & Kitchen,5,290.0,20.0,1430.0,Wallet,Shipped
+EC-0076,2026-09-03,Lumen Systems,Air Purifier,Home & Kitchen,3,210.0,0.0,630.0,Credit Card,Processing
+EC-0077,2026-09-04,Horizon Labs,Smartwatch X2,Electronics,4,240.0,30.0,930.0,UPI,Completed
+EC-0078,2026-09-05,Delta Mart,Espresso Brewer,Home & Kitchen,3,290.0,5.0,865.0,Net Banking,Completed
+EC-0079,2026-09-06,Jupiter Supply,Winter Parka,Apparel,5,165.0,20.0,805.0,Wallet,Completed
+EC-0080,2026-09-07,BlueWave Retail,Air Purifier,Home & Kitchen,1,210.0,0.0,210.0,Credit Card,Shipped
+EC-0081,2026-09-07,Evergreen Co,Running Sneakers,Apparel,4,110.0,25.0,415.0,UPI,Processing
+EC-0082,2026-09-08,Evergreen Co,NoiseCancel Headphones,Electronics,3,180.0,15.0,525.0,Net Banking,Cancelled
+EC-0083,2026-09-09,Crestline Tech,Running Sneakers,Apparel,2,110.0,15.0,205.0,Wallet,Completed
+EC-0084,2026-09-10,Kite Traders,Winter Parka,Apparel,5,165.0,0.0,825.0,Credit Card,Completed
+EC-0085,2026-09-11,Lumen Systems,Adjustable Dumbbells,Fitness,4,195.0,10.0,770.0,UPI,Completed
+EC-0086,2026-09-12,Jupiter Supply,Winter Parka,Apparel,4,165.0,15.0,645.0,Net Banking,Processing
+EC-0087,2026-09-12,Fusion Goods,Air Purifier,Home & Kitchen,3,210.0,10.0,620.0,Wallet,Processing
+EC-0088,2026-09-13,Indigo Stores,Adjustable Dumbbells,Fitness,5,195.0,0.0,975.0,Credit Card,Completed
+EC-0089,2026-09-14,Evergreen Co,Running Sneakers,Apparel,2,110.0,15.0,205.0,UPI,Completed
+EC-0090,2026-09-15,Lumen Systems,Yoga Mat Pro,Fitness,3,55.0,5.0,160.0,Net Banking,Completed
+EC-0091,2026-09-16,Kite Traders,Yoga Mat Pro,Fitness,4,55.0,30.0,190.0,Wallet,Completed
+EC-0092,2026-09-17,Indigo Stores,Adjustable Dumbbells,Fitness,5,195.0,0.0,975.0,Credit Card,Shipped
+EC-0093,2026-09-18,Horizon Labs,Espresso Brewer,Home & Kitchen,5,290.0,15.0,1435.0,UPI,Cancelled
+EC-0094,2026-09-18,Lumen Systems,Air Purifier,Home & Kitchen,3,210.0,25.0,605.0,Net Banking,Cancelled
+EC-0095,2026-09-19,Metro Hub,Adjustable Dumbbells,Fitness,2,195.0,30.0,360.0,Wallet,Cancelled
+EC-0096,2026-09-20,Jupiter Supply,Espresso Brewer,Home & Kitchen,5,290.0,0.0,1450.0,Credit Card,Completed
+EC-0097,2026-09-21,Crestline Tech,Yoga Mat Pro,Fitness,3,55.0,10.0,155.0,UPI,Shipped
+EC-0098,2026-09-22,BlueWave Retail,NoiseCancel Headphones,Electronics,1,180.0,20.0,160.0,Net Banking,Shipped
+EC-0099,2026-09-23,Metro Hub,Smartwatch X2,Electronics,1,240.0,15.0,225.0,Wallet,Processing
+EC-0100,2026-09-24,BlueWave Retail,Smartwatch X2,Electronics,1,240.0,0.0,240.0,Credit Card,Completed
+EC-0101,2026-09-24,Crestline Tech,Winter Parka,Apparel,2,165.0,5.0,325.0,UPI,Cancelled
+EC-0102,2026-09-25,Lumen Systems,Adjustable Dumbbells,Fitness,4,195.0,10.0,770.0,Net Banking,Completed
+EC-0103,2026-09-26,Kite Traders,Running Sneakers,Apparel,1,110.0,10.0,100.0,Wallet,Shipped
+EC-0104,2026-09-27,Indigo Stores,Smartwatch X2,Electronics,3,240.0,0.0,720.0,Credit Card,Processing
+EC-0105,2026-09-28,Crestline Tech,Espresso Brewer,Home & Kitchen,4,290.0,20.0,1140.0,UPI,Cancelled
+EC-0106,2026-09-29,Indigo Stores,NoiseCancel Headphones,Electronics,2,180.0,20.0,340.0,Net Banking,Completed
+EC-0107,2026-09-29,Fusion Goods,Air Purifier,Home & Kitchen,5,210.0,30.0,1020.0,Wallet,Completed
+EC-0108,2026-09-30,Horizon Labs,Winter Parka,Apparel,1,165.0,0.0,165.0,Credit Card,Completed
+EC-0109,2026-10-01,Lumen Systems,Air Purifier,Home & Kitchen,1,210.0,25.0,185.0,UPI,Completed
+EC-0110,2026-10-02,Fusion Goods,Winter Parka,Apparel,2,165.0,30.0,300.0,Net Banking,Completed
+EC-0111,2026-10-03,Kite Traders,Yoga Mat Pro,Fitness,5,55.0,15.0,260.0,Wallet,Shipped
+EC-0112,2026-10-04,Fusion Goods,Adjustable Dumbbells,Fitness,5,195.0,0.0,975.0,Credit Card,Completed
+EC-0113,2026-10-05,Evergreen Co,Air Purifier,Home & Kitchen,3,210.0,25.0,605.0,UPI,Completed
+EC-0114,2026-10-05,Horizon Labs,Espresso Brewer,Home & Kitchen,3,290.0,25.0,845.0,Net Banking,Completed
+EC-0115,2026-10-06,Indigo Stores,Yoga Mat Pro,Fitness,1,55.0,25.0,30.0,Wallet,Completed
+EC-0116,2026-10-07,Delta Mart,Yoga Mat Pro,Fitness,1,55.0,0.0,55.0,Credit Card,Shipped
+EC-0117,2026-10-08,Acme Corp,Espresso Brewer,Home & Kitchen,5,290.0,20.0,1430.0,UPI,Processing
+EC-0118,2026-10-09,Fusion Goods,Running Sneakers,Apparel,1,110.0,25.0,85.0,Net Banking,Cancelled
+EC-0119,2026-10-10,Jupiter Supply,Winter Parka,Apparel,1,165.0,20.0,145.0,Wallet,Completed
+EC-0120,2026-10-11,Delta Mart,Adjustable Dumbbells,Fitness,5,195.0,0.0,975.0,Credit Card,Completed
+EC-0121,2026-10-11,Fusion Goods,Espresso Brewer,Home & Kitchen,3,290.0,15.0,855.0,UPI,Shipped
+EC-0122,2026-10-12,Acme Corp,Adjustable Dumbbells,Fitness,2,195.0,5.0,385.0,Net Banking,Completed
+EC-0123,2026-10-13,Jupiter Supply,Winter Parka,Apparel,3,165.0,20.0,475.0,Wallet,Processing
+EC-0124,2026-10-14,Lumen Systems,Winter Parka,Apparel,4,165.0,0.0,660.0,Credit Card,Cancelled
+EC-0125,2026-10-15,Fusion Goods,Winter Parka,Apparel,1,165.0,10.0,155.0,UPI,Completed
+EC-0126,2026-10-16,Lumen Systems,NoiseCancel Headphones,Electronics,4,180.0,5.0,715.0,Net Banking,Completed
+EC-0127,2026-10-16,Lumen Systems,Espresso Brewer,Home & Kitchen,2,290.0,15.0,565.0,Wallet,Shipped
+EC-0128,2026-10-17,Delta Mart,Adjustable Dumbbells,Fitness,2,195.0,0.0,390.0,Credit Card,Completed
+EC-0129,2026-10-18,Metro Hub,NoiseCancel Headphones,Electronics,5,180.0,30.0,870.0,UPI,Cancelled
+EC-0130,2026-10-19,Lumen Systems,Espresso Brewer,Home & Kitchen,2,290.0,25.0,555.0,Net Banking,Cancelled
+EC-0131,2026-10-20,Acme Corp,Espresso Brewer,Home & Kitchen,3,290.0,25.0,845.0,Wallet,Cancelled
+EC-0132,2026-10-21,Metro Hub,Espresso Brewer,Home & Kitchen,3,290.0,0.0,870.0,Credit Card,Completed
+EC-0133,2026-10-22,Acme Corp,Adjustable Dumbbells,Fitness,4,195.0,30.0,750.0,UPI,Shipped
+EC-0134,2026-10-22,Indigo Stores,NoiseCancel Headphones,Electronics,1,180.0,30.0,150.0,Net Banking,Completed
+EC-0135,2026-10-23,Fusion Goods,Smartwatch X2,Electronics,1,240.0,5.0,235.0,Wallet,Shipped
+EC-0136,2026-10-24,Horizon Labs,Espresso Brewer,Home & Kitchen,2,290.0,0.0,580.0,Credit Card,Processing
+EC-0137,2026-10-25,Acme Corp,NoiseCancel Headphones,Electronics,4,180.0,25.0,695.0,UPI,Completed
+EC-0138,2026-10-26,Acme Corp,Running Sneakers,Apparel,3,110.0,20.0,310.0,Net Banking,Completed
+EC-0139,2026-10-27,Indigo Stores,Espresso Brewer,Home & Kitchen,5,290.0,10.0,1440.0,Wallet,Completed
+EC-0140,2026-10-28,BlueWave Retail,Espresso Brewer,Home & Kitchen,1,290.0,0.0,290.0,Credit Card,Completed
+EC-0141,2026-10-28,Kite Traders,Air Purifier,Home & Kitchen,4,210.0,15.0,825.0,UPI,Processing
+EC-0142,2026-10-29,Metro Hub,NoiseCancel Headphones,Electronics,5,180.0,20.0,880.0,Net Banking,Processing
+EC-0143,2026-10-30,Jupiter Supply,Air Purifier,Home & Kitchen,5,210.0,30.0,1020.0,Wallet,Completed
+EC-0144,2026-10-31,Evergreen Co,Yoga Mat Pro,Fitness,4,55.0,0.0,220.0,Credit Card,Completed
+EC-0145,2026-11-01,BlueWave Retail,Smartwatch X2,Electronics,4,240.0,5.0,955.0,UPI,Completed
+EC-0146,2026-11-02,Metro Hub,NoiseCancel Headphones,Electronics,2,180.0,20.0,340.0,Net Banking,Shipped
+EC-0147,2026-11-02,BlueWave Retail,Air Purifier,Home & Kitchen,5,210.0,5.0,1045.0,Wallet,Cancelled
+EC-0148,2026-11-03,Crestline Tech,Air Purifier,Home & Kitchen,2,210.0,0.0,420.0,Credit Card,Processing
+EC-0149,2026-11-04,Evergreen Co,Yoga Mat Pro,Fitness,4,55.0,25.0,195.0,UPI,Cancelled
+EC-0150,2026-11-05,Kite Traders,Winter Parka,Apparel,5,165.0,30.0,795.0,Net Banking,Completed
+EC-0151,2026-11-06,Lumen Systems,Yoga Mat Pro,Fitness,4,55.0,20.0,200.0,Wallet,Completed
+EC-0152,2026-11-07,Metro Hub,Air Purifier,Home & Kitchen,1,210.0,0.0,210.0,Credit Card,Completed
+EC-0153,2026-11-08,Horizon Labs,NoiseCancel Headphones,Electronics,5,180.0,15.0,885.0,UPI,Cancelled
+EC-0154,2026-11-08,Lumen Systems,Air Purifier,Home & Kitchen,1,210.0,5.0,205.0,Net Banking,Cancelled
+EC-0155,2026-11-09,Kite Traders,Yoga Mat Pro,Fitness,2,55.0,15.0,95.0,Wallet,Completed
+EC-0156,2026-11-10,Acme Corp,Air Purifier,Home & Kitchen,3,210.0,0.0,630.0,Credit Card,Completed
+EC-0157,2026-11-11,Lumen Systems,Winter Parka,Apparel,5,165.0,5.0,820.0,UPI,Completed
+EC-0158,2026-11-12,Kite Traders,Adjustable Dumbbells,Fitness,4,195.0,30.0,750.0,Net Banking,Completed
+EC-0159,2026-11-13,Acme Corp,Adjustable Dumbbells,Fitness,2,195.0,10.0,380.0,Wallet,Processing
+EC-0160,2026-11-14,Lumen Systems,Espresso Brewer,Home & Kitchen,4,290.0,0.0,1160.0,Credit Card,Processing
+EC-0161,2026-11-14,Evergreen Co,Winter Parka,Apparel,5,165.0,10.0,815.0,UPI,Completed
+EC-0162,2026-11-15,Delta Mart,Air Purifier,Home & Kitchen,5,210.0,10.0,1040.0,Net Banking,Completed
+EC-0163,2026-11-16,Lumen Systems,Yoga Mat Pro,Fitness,3,55.0,30.0,135.0,Wallet,Completed
+EC-0164,2026-11-17,Lumen Systems,Winter Parka,Apparel,4,165.0,0.0,660.0,Credit Card,Shipped
+EC-0165,2026-11-18,Lumen Systems,Yoga Mat Pro,Fitness,2,55.0,10.0,100.0,UPI,Cancelled
+EC-0166,2026-11-19,Horizon Labs,Winter Parka,Apparel,1,165.0,25.0,140.0,Net Banking,Completed
+EC-0167,2026-11-19,Metro Hub,Yoga Mat Pro,Fitness,5,55.0,5.0,270.0,Wallet,Completed
+EC-0168,2026-11-20,Delta Mart,NoiseCancel Headphones,Electronics,1,180.0,0.0,180.0,Credit Card,Completed
+EC-0169,2026-11-21,Jupiter Supply,Yoga Mat Pro,Fitness,4,55.0,25.0,195.0,UPI,Completed
+EC-0170,2026-11-22,Jupiter Supply,Winter Parka,Apparel,4,165.0,30.0,630.0,Net Banking,Processing
+EC-0171,2026-11-23,Acme Corp,Air Purifier,Home & Kitchen,4,210.0,5.0,835.0,Wallet,Cancelled
+EC-0172,2026-11-24,Indigo Stores,Espresso Brewer,Home & Kitchen,2,290.0,0.0,580.0,Credit Card,Cancelled
+EC-0173,2026-11-25,Kite Traders,Winter Parka,Apparel,5,165.0,5.0,820.0,UPI,Completed
+EC-0174,2026-11-25,Jupiter Supply,Adjustable Dumbbells,Fitness,5,195.0,5.0,970.0,Net Banking,Completed
+EC-0175,2026-11-26,Horizon Labs,Adjustable Dumbbells,Fitness,2,195.0,10.0,380.0,Wallet,Shipped
+EC-0176,2026-11-27,Acme Corp,Air Purifier,Home & Kitchen,5,210.0,0.0,1050.0,Credit Card,Completed
+EC-0177,2026-11-28,Lumen Systems,NoiseCancel Headphones,Electronics,1,180.0,30.0,150.0,UPI,Shipped
+EC-0178,2026-11-29,Fusion Goods,Winter Parka,Apparel,5,165.0,30.0,795.0,Net Banking,Processing
+EC-0179,2026-11-30,BlueWave Retail,Adjustable Dumbbells,Fitness,2,195.0,5.0,385.0,Wallet,Completed
+EC-0180,2026-12-01,Indigo Stores,Running Sneakers,Apparel,3,110.0,0.0,330.0,Credit Card,Completed
+EC-0181,2026-12-01,Kite Traders,Smartwatch X2,Electronics,5,240.0,30.0,1170.0,UPI,Completed
+EC-0182,2026-12-02,Evergreen Co,NoiseCancel Headphones,Electronics,2,180.0,30.0,330.0,Net Banking,Shipped
+EC-0183,2026-12-03,Kite Traders,Smartwatch X2,Electronics,4,240.0,25.0,935.0,Wallet,Cancelled
+EC-0184,2026-12-04,Indigo Stores,NoiseCancel Headphones,Electronics,2,180.0,0.0,360.0,Credit Card,Processing
+EC-0185,2026-12-05,Indigo Stores,Smartwatch X2,Electronics,3,240.0,25.0,695.0,UPI,Completed
+EC-0186,2026-12-06,Acme Corp,Air Purifier,Home & Kitchen,2,210.0,30.0,390.0,Net Banking,Completed
+EC-0187,2026-12-06,Metro Hub,Adjustable Dumbbells,Fitness,4,195.0,5.0,775.0,Wallet,Completed
+EC-0188,2026-12-07,Lumen Systems,Smartwatch X2,Electronics,1,240.0,0.0,240.0,Credit Card,Shipped
+EC-0189,2026-12-08,Evergreen Co,Yoga Mat Pro,Fitness,2,55.0,15.0,95.0,UPI,Shipped
+EC-0190,2026-12-09,Indigo Stores,Winter Parka,Apparel,4,165.0,5.0,655.0,Net Banking,Completed
+EC-0191,2026-12-10,Evergreen Co,Smartwatch X2,Electronics,4,240.0,5.0,955.0,Wallet,Completed
+EC-0192,2026-12-11,BlueWave Retail,Smartwatch X2,Electronics,2,240.0,0.0,480.0,Credit Card,Completed
+EC-0193,2026-12-12,Kite Traders,Adjustable Dumbbells,Fitness,2,195.0,5.0,385.0,UPI,Completed
+EC-0194,2026-12-12,Indigo Stores,Espresso Brewer,Home & Kitchen,5,290.0,20.0,1430.0,Net Banking,Completed
+EC-0195,2026-12-13,Acme Corp,Running Sneakers,Apparel,2,110.0,5.0,215.0,Wallet,Processing
+EC-0196,2026-12-14,Crestline Tech,Air Purifier,Home & Kitchen,4,210.0,0.0,840.0,Credit Card,Processing
+EC-0197,2026-12-15,Metro Hub,Espresso Brewer,Home & Kitchen,2,290.0,20.0,560.0,UPI,Cancelled
+EC-0198,2026-12-16,BlueWave Retail,NoiseCancel Headphones,Electronics,5,180.0,25.0,875.0,Net Banking,Completed
+EC-0199,2026-12-17,Acme Corp,Air Purifier,Home & Kitchen,3,210.0,10.0,620.0,Wallet,Shipped
+EC-0200,2026-12-18,Crestline Tech,NoiseCancel Headphones,Electronics,2,180.0,0.0,360.0,Credit Card,Processing

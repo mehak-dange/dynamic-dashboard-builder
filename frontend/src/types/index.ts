@@ -1,8 +1,8 @@
 export type Role = 'USER' | 'ADMIN';
 export type WorkspaceRole = 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER';
 export type ColumnDataType = 'NUMERIC' | 'CATEGORICAL' | 'DATE' | 'BOOLEAN' | 'TEXT';
-export type AggregationType = 'SUM' | 'COUNT' | 'AVG' | 'MIN' | 'MAX';
-export type FilterOperator = 'EQ' | 'NEQ' | 'GT' | 'GTE' | 'LT' | 'LTE' | 'CONTAINS';
+export type AggregationType = 'SUM' | 'COUNT' | 'COUNT_DISTINCT' | 'AVG' | 'MIN' | 'MAX';
+export type FilterOperator = 'EQ' | 'NEQ' | 'IN' | 'GT' | 'GTE' | 'LT' | 'LTE' | 'CONTAINS';
 export type WidgetType =
   | 'KPI'
   | 'BAR'
@@ -163,7 +163,8 @@ export interface GenerateDashboardResponse {
 export interface MetricFilter {
   field: string;
   operator: FilterOperator;
-  value: string;
+  value?: string;
+  values?: string[];
 }
 
 export interface MetricDefinition {

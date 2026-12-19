@@ -32,6 +32,9 @@ interface WidgetCardProps {
   canEdit: boolean;
   editLayoutMode: boolean;
   accentIndex: number;
+  overrideColSpan?: number;
+  selectedCrossFilterValue?: string | null;
+  onCrossFilterSelect?: (field: string, value: string) => void;
   onDragStart: () => void;
   onDrop: () => void;
   onEdit: () => void;
@@ -49,6 +52,9 @@ export function WidgetCard({
   canEdit,
   editLayoutMode,
   accentIndex,
+  overrideColSpan,
+  selectedCrossFilterValue = null,
+  onCrossFilterSelect,
   onDragStart,
   onDrop,
   onEdit,
@@ -61,21 +67,26 @@ export function WidgetCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const [vizSubmenuOpen, setVizSubmenuOpen] = useState(false);
 
+  const effectiveWidth = overrideColSpan ?? widget.width;
   const colSpanClass =
-    widget.width >= 12
+    effectiveWidth >= 12
       ? 'lg:col-span-12'
-      : widget.width >= 8
+      : effectiveWidth >= 8
       ? 'lg:col-span-8'
-      : widget.width >= 6
+      : effectiveWidth >= 6
       ? 'lg:col-span-6'
-      : widget.width >= 4
+      : effectiveWidth >= 4
       ? 'lg:col-span-4'
       : 'lg:col-span-3';
 
-  const heightClass =
-    widget.height >= 3 ? 'h-80' : widget.height === 1 ? 'h-48' : 'h-64';
-
   const isKpi = widget.widgetType === 'KPI';
+  const heightClass = isKpi
+    ? 'min-h-[120px]'
+    : widget.height >= 3
+    ? 'h-80'
+    : widget.height === 1
+    ? 'h-56'
+    : 'h-64';
 
   return (
     <article
@@ -99,7 +110,10 @@ export function WidgetCard({
             </span>
           )}
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+            <h3
+              title={widget.title}
+              className="text-sm font-semibold text-slate-900 dark:text-white truncate"
+            >
               {widget.title}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
@@ -256,19 +270,32 @@ export function WidgetCard({
             result={result}
             heightClass={isKpi ? 'h-auto' : heightClass}
             accentIndex={accentIndex}
+            selectedCrossFilterValue={selectedCrossFilterValue}
+            onCrossFilterSelect={
+              result.explanation.groupByField && onCrossFilterSelect
+                ? (label) => onCrossFilterSelect(result.explanation.groupByField!, label)
+                : undefined
+            }
           />
         )}
       </div>
 
-      {/* Footer: Freshness + Layout Edit Controls */}
+      {/* Footer: Freshness + Cross-filter hint + Layout Edit Controls */}
       <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-        <div className="flex items-center gap-1.5">
-          <Clock className="w-3 h-3 text-emerald-500" />
-          <span>
-            {result
-              ? `${result.fromCache ? 'Cached' : 'Live'} · ${formatTimestamp(result.calculatedAt)}`
-              : 'Loading...'}
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="w-3 h-3 text-emerald-500" />
+            <span>
+              {result
+                ? `${result.fromCache ? 'Cached' : 'Live'} · ${formatTimestamp(result.calculatedAt)}`
+                : 'Loading...'}
+            </span>
           </span>
+          {selectedCrossFilterValue && (
+            <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-blue-400">
+              Cross-filtering: {selectedCrossFilterValue}
+            </span>
+          )}
         </div>
 
         {canEdit && editLayoutMode && (

@@ -12,7 +12,7 @@ import type {
 } from '../../types';
 import { WidgetChartRenderer } from '../charts/WidgetChartRenderer';
 
-const AGGREGATIONS: AggregationType[] = ['SUM', 'COUNT', 'AVG', 'MIN', 'MAX'];
+const AGGREGATIONS: AggregationType[] = ['SUM', 'COUNT', 'COUNT_DISTINCT', 'AVG', 'MIN', 'MAX'];
 const VISUALIZATIONS: { value: WidgetType; label: string }[] = [
   { value: 'KPI', label: 'KPI Card' },
   { value: 'BAR', label: 'Bar Chart' },
@@ -133,7 +133,7 @@ export function AddInsightModal({
 
   const validTargetFields = useMemo(() => {
     if (!selectedDataset) return [];
-    return aggregationType === 'COUNT'
+    return aggregationType === 'COUNT' || aggregationType === 'COUNT_DISTINCT'
       ? selectedDataset.columns
       : selectedDataset.columns.filter((c) => c.numeric);
   }, [selectedDataset, aggregationType]);

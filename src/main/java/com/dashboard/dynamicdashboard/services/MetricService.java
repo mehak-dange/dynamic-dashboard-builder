@@ -308,19 +308,30 @@ public class MetricService {
         validateAndBuildQuery(null, dataset, request);
     }
 
+    private Map<String, DatasetColumn> buildColumnLookup(Dataset dataset) {
+        Map<String, DatasetColumn> map = new HashMap<>();
+        for (DatasetColumn col : dataset.getColumns()) {
+            if (col.getNormalizedName() != null) {
+                map.putIfAbsent(col.getNormalizedName().toLowerCase(Locale.ROOT), col);
+            }
+            if (col.getColumnName() != null) {
+                map.putIfAbsent(col.getColumnName().trim().toLowerCase(Locale.ROOT), col);
+            }
+        }
+        return map;
+    }
+
     private MetricQueryExecutor.ValidatedMetricQuery validateAndBuildQuery(
             Long metricId,
             Dataset dataset,
             MetricRequest request) {
 
-        Map<String, DatasetColumn> columnMap = dataset.getColumns().stream()
-                .collect(Collectors.toMap(
-                        c -> c.getNormalizedName().toLowerCase(Locale.ROOT),
-                        c -> c
-                ));
+        Map<String, DatasetColumn> columnMap = buildColumnLookup(dataset);
 
         DatasetColumn metricCol = resolveColumn(columnMap, request.metricField(), "metricField");
-        if (request.aggregationType() != AggregationType.COUNT && !metricCol.isNumeric()) {
+        if (request.aggregationType() != AggregationType.COUNT
+                && request.aggregationType() != AggregationType.COUNT_DISTINCT
+                && !metricCol.isNumeric()) {
             throw new InvalidMetricConfigException(
                     request.aggregationType() + " aggregation requires a NUMERIC column, but '"
                             + metricCol.getNormalizedName() + "' has type " + metricCol.getDataType()
@@ -346,9 +357,15 @@ public class MetricService {
             DatasetColumn filterCol = resolveColumn(columnMap, filterDto.field(), "filter field");
             MetricQueryExecutor.ValidatedFilter validatedFilter = validateFilter(filterCol, filterDto);
             validatedFilters.add(validatedFilter);
-            filterDescriptions.add(
-                    filterCol.getNormalizedName() + " " + filterDto.operator().name() + " '" + filterDto.value().trim() + "'"
-            );
+            if (filterDto.operator() == FilterOperator.IN) {
+                filterDescriptions.add(
+                        filterCol.getNormalizedName() + " IN [" + String.join(", ", validatedFilter.rawValues()) + "]"
+                );
+            } else {
+                filterDescriptions.add(
+                        filterCol.getNormalizedName() + " " + filterDto.operator().name() + " '" + validatedFilter.rawValue() + "'"
+                );
+            }
         }
 
         DatasetColumn dateCol = null;
@@ -419,45 +436,91 @@ public class MetricService {
         return col;
     }
 
+    public List<MetricQueryExecutor.ValidatedFilter> validateFilterList(
+            Dataset dataset,
+            List<MetricFilterDto> filters) {
+        if (filters == null || filters.isEmpty()) {
+            return List.of();
+        }
+        Map<String, DatasetColumn> columnMap = buildColumnLookup(dataset);
+        List<MetricQueryExecutor.ValidatedFilter> validated = new ArrayList<>(filters.size());
+        for (MetricFilterDto dto : filters) {
+            DatasetColumn col = resolveColumn(columnMap, dto.field(), "filter field");
+            validated.add(validateFilter(col, dto));
+        }
+        return validated;
+    }
+
+    public DatasetColumn resolveDateColumn(Dataset dataset, String dateField) {
+        if (dateField == null || dateField.isBlank()) {
+            return null;
+        }
+        Map<String, DatasetColumn> columnMap = buildColumnLookup(dataset);
+        DatasetColumn dateCol = resolveColumn(columnMap, dateField, "dateField");
+        if (!dateCol.isDateCompatible()) {
+            throw new InvalidMetricConfigException(
+                    "Date range filter requires a DATE column, but '" + dateCol.getNormalizedName()
+                            + "' has type " + dateCol.getDataType()
+            );
+        }
+        return dateCol;
+    }
+
     private MetricQueryExecutor.ValidatedFilter validateFilter(DatasetColumn col, MetricFilterDto dto) {
         FilterOperator op = dto.operator();
-        String raw = dto.value().trim();
+        List<String> multi = dto.resolvedValues();
+        if (multi.isEmpty()) {
+            throw new InvalidMetricConfigException("Filter value is required for column '" + col.getNormalizedName() + "'");
+        }
+        String raw = multi.get(0);
 
         return switch (col.getDataType()) {
             case NUMERIC -> {
                 if (op == FilterOperator.CONTAINS) {
                     throw new InvalidMetricConfigException("CONTAINS operator is not valid for NUMERIC column '" + col.getNormalizedName() + "'");
                 }
-                BigDecimal num = CsvParserService.tryParseBigDecimal(raw);
-                if (num == null) {
-                    throw new InvalidMetricConfigException("Filter value '" + raw + "' is not a valid number for column '" + col.getNormalizedName() + "'");
+                List<BigDecimal> nums = new ArrayList<>(multi.size());
+                for (String item : multi) {
+                    BigDecimal num = CsvParserService.tryParseBigDecimal(item);
+                    if (num == null) {
+                        throw new InvalidMetricConfigException("Filter value '" + item + "' is not a valid number for column '" + col.getNormalizedName() + "'");
+                    }
+                    nums.add(num);
                 }
-                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, num, null, null);
+                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, multi, nums.get(0), nums, null, List.of(), null, List.of());
             }
             case DATE -> {
                 if (op == FilterOperator.CONTAINS) {
                     throw new InvalidMetricConfigException("CONTAINS operator is not valid for DATE column '" + col.getNormalizedName() + "'");
                 }
-                LocalDate date = CsvParserService.tryParseDate(raw);
-                if (date == null) {
-                    throw new InvalidMetricConfigException("Filter value '" + raw + "' is not a valid date (use YYYY-MM-DD) for column '" + col.getNormalizedName() + "'");
+                List<LocalDate> dates = new ArrayList<>(multi.size());
+                for (String item : multi) {
+                    LocalDate date = CsvParserService.tryParseDate(item);
+                    if (date == null) {
+                        throw new InvalidMetricConfigException("Filter value '" + item + "' is not a valid date (use YYYY-MM-DD) for column '" + col.getNormalizedName() + "'");
+                    }
+                    dates.add(date);
                 }
-                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, null, date, null);
+                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, multi, null, List.of(), dates.get(0), dates, null, List.of());
             }
             case BOOLEAN -> {
-                if (op != FilterOperator.EQ && op != FilterOperator.NEQ) {
-                    throw new InvalidMetricConfigException("Only EQ and NEQ operators are valid for BOOLEAN column '" + col.getNormalizedName() + "'");
+                if (op != FilterOperator.EQ && op != FilterOperator.NEQ && op != FilterOperator.IN) {
+                    throw new InvalidMetricConfigException("Only EQ, NEQ, and IN operators are valid for BOOLEAN column '" + col.getNormalizedName() + "'");
                 }
-                if (!"true".equalsIgnoreCase(raw) && !"false".equalsIgnoreCase(raw)) {
-                    throw new InvalidMetricConfigException("Filter value '" + raw + "' must be true or false for BOOLEAN column '" + col.getNormalizedName() + "'");
+                List<Boolean> bools = new ArrayList<>(multi.size());
+                for (String item : multi) {
+                    if (!"true".equalsIgnoreCase(item) && !"false".equalsIgnoreCase(item)) {
+                        throw new InvalidMetricConfigException("Filter value '" + item + "' must be true or false for BOOLEAN column '" + col.getNormalizedName() + "'");
+                    }
+                    bools.add(Boolean.parseBoolean(item));
                 }
-                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, null, null, Boolean.parseBoolean(raw));
+                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, multi, null, List.of(), null, List.of(), bools.get(0), bools);
             }
             case CATEGORICAL, TEXT -> {
-                if (op != FilterOperator.EQ && op != FilterOperator.NEQ && op != FilterOperator.CONTAINS) {
-                    throw new InvalidMetricConfigException("Only EQ, NEQ, and CONTAINS operators are valid for text column '" + col.getNormalizedName() + "'");
+                if (op != FilterOperator.EQ && op != FilterOperator.NEQ && op != FilterOperator.IN && op != FilterOperator.CONTAINS) {
+                    throw new InvalidMetricConfigException("Only EQ, NEQ, IN, and CONTAINS operators are valid for text column '" + col.getNormalizedName() + "'");
                 }
-                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, null, null, null);
+                yield new MetricQueryExecutor.ValidatedFilter(col, op, raw, multi, null, List.of(), null, List.of(), null, List.of());
             }
         };
     }
@@ -506,7 +569,13 @@ public class MetricService {
 
     private String buildCacheKey(Dataset dataset, Long metricId, MetricRequest request) {
         String filtersKey = request.filters().stream()
-                .map(f -> f.field().toLowerCase(Locale.ROOT) + ":" + f.operator().name() + ":" + f.value().trim().toLowerCase(Locale.ROOT))
+                .map(f -> {
+                    String vals = f.resolvedValues().stream()
+                            .map(v -> v.toLowerCase(Locale.ROOT))
+                            .sorted()
+                            .collect(Collectors.joining(","));
+                    return f.field().toLowerCase(Locale.ROOT) + ":" + f.operator().name() + ":" + vals;
+                })
                 .sorted()
                 .collect(Collectors.joining("|"));
 

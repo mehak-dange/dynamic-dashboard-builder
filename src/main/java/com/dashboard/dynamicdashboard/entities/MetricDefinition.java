@@ -32,7 +32,7 @@ public class MetricDefinition {
     private String metricField;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 25)
     private AggregationType aggregationType;
 
     @Column(length = 120)

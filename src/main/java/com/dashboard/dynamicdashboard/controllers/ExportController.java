@@ -1,16 +1,15 @@
 package com.dashboard.dynamicdashboard.controllers;
 
+import com.dashboard.dynamicdashboard.dto.MetricExecutionRequest;
 import com.dashboard.dynamicdashboard.security.CustomUserDetails;
 import com.dashboard.dynamicdashboard.services.ExportService;
+import jakarta.validation.Valid;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
 
@@ -32,8 +31,33 @@ public class ExportController {
     public ResponseEntity<byte[]> exportCsv(
             @PathVariable Long dashboardId,
             @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return buildCsvResponse(exportService.exportDashboardCsv(dashboardId, currentUser.getId()));
+    }
 
-        ExportService.ExportFile file = exportService.exportDashboardCsv(dashboardId, currentUser.getId());
+    @PostMapping("/csv")
+    public ResponseEntity<byte[]> exportFilteredCsv(
+            @PathVariable Long dashboardId,
+            @RequestBody(required = false) @Valid MetricExecutionRequest filterRequest,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return buildCsvResponse(exportService.exportDashboardCsv(dashboardId, currentUser.getId(), filterRequest));
+    }
+
+    @GetMapping("/excel")
+    public ResponseEntity<byte[]> exportExcel(
+            @PathVariable Long dashboardId,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return buildExcelResponse(exportService.exportDashboardExcel(dashboardId, currentUser.getId()));
+    }
+
+    @PostMapping("/excel")
+    public ResponseEntity<byte[]> exportFilteredExcel(
+            @PathVariable Long dashboardId,
+            @RequestBody(required = false) @Valid MetricExecutionRequest filterRequest,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return buildExcelResponse(exportService.exportDashboardExcel(dashboardId, currentUser.getId(), filterRequest));
+    }
+
+    private ResponseEntity<byte[]> buildCsvResponse(ExportService.ExportFile file) {
         return ResponseEntity.ok()
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
                 .header(HttpHeaders.CONTENT_DISPOSITION,
@@ -41,12 +65,7 @@ public class ExportController {
                 .body(file.content());
     }
 
-    @GetMapping("/excel")
-    public ResponseEntity<byte[]> exportExcel(
-            @PathVariable Long dashboardId,
-            @AuthenticationPrincipal CustomUserDetails currentUser) {
-
-        ExportService.ExportFile file = exportService.exportDashboardExcel(dashboardId, currentUser.getId());
+    private ResponseEntity<byte[]> buildExcelResponse(ExportService.ExportFile file) {
         return ResponseEntity.ok()
                 .contentType(XLSX_MEDIA_TYPE)
                 .header(HttpHeaders.CONTENT_DISPOSITION,

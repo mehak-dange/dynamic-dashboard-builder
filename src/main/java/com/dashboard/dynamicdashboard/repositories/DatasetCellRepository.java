@@ -49,4 +49,34 @@ public interface DatasetCellRepository extends JpaRepository<DatasetCell, Long> 
             WHERE c.column.id = :columnId AND c.dateValue IS NOT NULL
             """)
     List<Object[]> findDateBoundsByColumnId(@Param("columnId") Long columnId);
+
+    @Query("""
+            SELECT DISTINCT c.textValue FROM DatasetCell c
+            WHERE c.column.id = :columnId AND c.row.id IN :rowIds AND c.textValue IS NOT NULL
+            ORDER BY c.textValue ASC
+            """)
+    List<String> findDistinctTextValuesByColumnIdAndRowIds(
+            @Param("columnId") Long columnId,
+            @Param("rowIds") List<Long> rowIds
+    );
+
+    @Query("""
+            SELECT MIN(c.numericValue), MAX(c.numericValue)
+            FROM DatasetCell c
+            WHERE c.column.id = :columnId AND c.row.id IN :rowIds AND c.numericValue IS NOT NULL
+            """)
+    List<Object[]> findNumericBoundsByColumnIdAndRowIds(
+            @Param("columnId") Long columnId,
+            @Param("rowIds") List<Long> rowIds
+    );
+
+    @Query("""
+            SELECT MIN(c.dateValue), MAX(c.dateValue)
+            FROM DatasetCell c
+            WHERE c.column.id = :columnId AND c.row.id IN :rowIds AND c.dateValue IS NOT NULL
+            """)
+    List<Object[]> findDateBoundsByColumnIdAndRowIds(
+            @Param("columnId") Long columnId,
+            @Param("rowIds") List<Long> rowIds
+    );
 }

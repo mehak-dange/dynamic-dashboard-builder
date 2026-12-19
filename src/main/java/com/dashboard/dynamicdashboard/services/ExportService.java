@@ -1,6 +1,7 @@
 package com.dashboard.dynamicdashboard.services;
 
 import com.dashboard.dynamicdashboard.dto.MetricDataPointDto;
+import com.dashboard.dynamicdashboard.dto.MetricExecutionRequest;
 import com.dashboard.dynamicdashboard.dto.MetricExplanationDto;
 import com.dashboard.dynamicdashboard.dto.MetricResultResponse;
 import com.dashboard.dynamicdashboard.entities.Dashboard;
@@ -56,8 +57,20 @@ public class ExportService {
 
     @Transactional
     public ExportFile exportDashboardCsv(Long dashboardId, Long userId) {
+        return exportDashboardCsv(dashboardId, userId, MetricExecutionRequest.empty(false));
+    }
+
+    @Transactional
+    public ExportFile exportDashboardCsv(
+            Long dashboardId,
+            Long userId,
+            MetricExecutionRequest filterRequest) {
         Dashboard dashboard = dashboardService.loadAuthorizedDashboard(dashboardId, userId, WorkspaceRole.VIEWER);
-        List<WidgetExportData> widgetData = collectWidgetData(dashboardId, userId);
+        MetricExecutionRequest safeFilter = filterRequest == null
+                ? MetricExecutionRequest.empty(false)
+                : filterRequest;
+        List<WidgetExportData> widgetData = collectWidgetData(dashboardId, userId, safeFilter);
+        String activeFiltersSummary = summarizeActiveFilters(safeFilter);
 
         LocalDateTime exportedAt = LocalDateTime.now();
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -67,6 +80,7 @@ public class ExportService {
 
             printer.printRecord("Dashboard", dashboard.getName());
             printer.printRecord("Description", dashboard.getDescription() == null ? "" : dashboard.getDescription());
+            printer.printRecord("Active Filters", activeFiltersSummary);
             printer.printRecord("Exported At", exportedAt.format(TS_FORMATTER));
             printer.println();
 
@@ -80,6 +94,8 @@ public class ExportService {
                 printer.printRecord("Metric", exp.metricName());
                 printer.printRecord("Dataset", exp.datasetName());
                 printer.printRecord("Calculation", exp.safeQuerySummary());
+                printer.printRecord("Applied Filters", exp.appliedFilters().isEmpty() ? "None" : String.join("; ", exp.appliedFilters()));
+                printer.printRecord("Date Range", exp.dateRangeSummary());
                 printer.printRecord("Last Calculated", result.calculatedAt().format(TS_FORMATTER));
                 printer.printRecord("Summary Value", result.totalOrSummaryValue());
                 printer.printRecord("Dimension / Label", "Value");
@@ -103,8 +119,20 @@ public class ExportService {
 
     @Transactional
     public ExportFile exportDashboardExcel(Long dashboardId, Long userId) {
+        return exportDashboardExcel(dashboardId, userId, MetricExecutionRequest.empty(false));
+    }
+
+    @Transactional
+    public ExportFile exportDashboardExcel(
+            Long dashboardId,
+            Long userId,
+            MetricExecutionRequest filterRequest) {
         Dashboard dashboard = dashboardService.loadAuthorizedDashboard(dashboardId, userId, WorkspaceRole.VIEWER);
-        List<WidgetExportData> widgetData = collectWidgetData(dashboardId, userId);
+        MetricExecutionRequest safeFilter = filterRequest == null
+                ? MetricExecutionRequest.empty(false)
+                : filterRequest;
+        List<WidgetExportData> widgetData = collectWidgetData(dashboardId, userId, safeFilter);
+        String activeFiltersSummary = summarizeActiveFilters(safeFilter);
         LocalDateTime exportedAt = LocalDateTime.now();
 
         try (XSSFWorkbook workbook = new XSSFWorkbook();
@@ -119,6 +147,7 @@ public class ExportService {
             rowIdx = writeKeyValueRow(summarySheet, rowIdx, "Description",
                     dashboard.getDescription() == null ? "" : dashboard.getDescription(), labelStyle);
             rowIdx = writeKeyValueRow(summarySheet, rowIdx, "Workspace", dashboard.getWorkspace().getName(), labelStyle);
+            rowIdx = writeKeyValueRow(summarySheet, rowIdx, "Active Filters", activeFiltersSummary, labelStyle);
             rowIdx = writeKeyValueRow(summarySheet, rowIdx, "Exported At", exportedAt.format(TS_FORMATTER), labelStyle);
             rowIdx = writeKeyValueRow(summarySheet, rowIdx, "Total Widgets", String.valueOf(widgetData.size()), labelStyle);
             rowIdx++;
@@ -201,18 +230,34 @@ public class ExportService {
         sheet.autoSizeColumn(1);
     }
 
-    private List<WidgetExportData> collectWidgetData(Long dashboardId, Long userId) {
+    private List<WidgetExportData> collectWidgetData(
+            Long dashboardId,
+            Long userId,
+            MetricExecutionRequest filterRequest) {
         List<WidgetConfig> widgets = widgetRepository.findByDashboardIdOrderByPosYAscPosXAscIdAsc(dashboardId);
         List<WidgetExportData> results = new ArrayList<>(widgets.size());
         for (WidgetConfig widget : widgets) {
             MetricResultResponse result = metricService.executeSavedMetric(
                     widget.getMetricDefinition().getId(),
                     userId,
-                    false
+                    filterRequest
             );
             results.add(new WidgetExportData(widget, result));
         }
         return results;
+    }
+
+    private String summarizeActiveFilters(MetricExecutionRequest req) {
+        List<String> parts = new ArrayList<>();
+        for (var f : req.runtimeFilters()) {
+            parts.add(f.field() + " " + f.operator().name() + " " + String.join(", ", f.resolvedValues()));
+        }
+        if (req.dateField() != null && (req.dateFrom() != null || req.dateTo() != null)) {
+            parts.add(req.dateField()
+                    + (req.dateFrom() != null ? " from " + req.dateFrom() : "")
+                    + (req.dateTo() != null ? " to " + req.dateTo() : ""));
+        }
+        return parts.isEmpty() ? "None (All records)" : String.join("; ", parts);
     }
 
     private void recordExportAudit(Dashboard dashboard, Long userId, String format) {

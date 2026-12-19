@@ -7,6 +7,8 @@ import { ToastProvider } from '../context/ToastContext';
 
 const mockGetDashboard = vi.fn();
 const mockGetFilters = vi.fn();
+const mockGetCascadingFilters = vi.fn();
+const mockDownloadExport = vi.fn();
 const mockListMetrics = vi.fn();
 const mockListDatasets = vi.fn();
 const mockExecuteMetric = vi.fn();
@@ -28,13 +30,15 @@ vi.mock('../services/api', () => ({
   dashboardService: {
     get: (...args: unknown[]) => mockGetDashboard(...args),
     getFilters: (...args: unknown[]) => mockGetFilters(...args),
+    getCascadingFilters: (...args: unknown[]) => mockGetCascadingFilters(...args),
+    duplicate: vi.fn(),
     update: vi.fn(),
     saveLayout: vi.fn(),
     addWidget: (...args: unknown[]) => mockAddWidget(...args),
     updateWidget: (...args: unknown[]) => mockUpdateWidget(...args),
     removeWidget: (...args: unknown[]) => mockRemoveWidget(...args),
     refreshWidget: vi.fn(),
-    downloadExport: vi.fn(),
+    downloadExport: (...args: unknown[]) => mockDownloadExport(...args),
   },
   metricService: {
     listByWorkspace: (...args: unknown[]) => mockListMetrics(...args),
@@ -101,8 +105,9 @@ const sampleDashboard = {
 describe('DashboardBuilderPage interactive workflows', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
     mockGetDashboard.mockResolvedValue(sampleDashboard);
-    mockGetFilters.mockResolvedValue({
+    const defaultFilterMeta = {
       dashboardId: 10,
       filterFields: [
         {
@@ -120,8 +125,26 @@ describe('DashboardBuilderPage interactive workflows', () => {
           minDate: null,
           maxDate: null,
         },
+        {
+          datasetId: 20,
+          datasetName: 'Student Performance',
+          columnName: 'Enrollment Date',
+          normalizedName: 'enrollment_date',
+          dataType: 'DATE',
+          numeric: false,
+          categorical: false,
+          dateCompatible: true,
+          distinctValues: [],
+          minValue: null,
+          maxValue: null,
+          minDate: '2026-01-01',
+          maxDate: '2026-12-31',
+        },
       ],
-    });
+    };
+    mockGetFilters.mockResolvedValue(defaultFilterMeta);
+    mockGetCascadingFilters.mockResolvedValue(defaultFilterMeta);
+    mockDownloadExport.mockResolvedValue(undefined);
     mockListMetrics.mockResolvedValue([
       {
         id: 501,
@@ -274,20 +297,69 @@ describe('DashboardBuilderPage interactive workflows', () => {
     );
   }
 
-  it('applies and resets real backend filters across widgets', async () => {
+  it('applies multi-select filters, removes individual chips, and clears all filters', async () => {
     const user = userEvent.setup();
     renderBuilder();
 
     expect((await screen.findAllByText('120')).length).toBeGreaterThanOrEqual(1);
 
-    const deptSelect = screen.getByLabelText('Department');
-    await user.selectOptions(deptSelect, 'CS');
+    await user.click(screen.getByRole('button', { name: 'Department' }));
+    await user.click(screen.getByRole('option', { name: 'CS' }));
+    await user.click(screen.getByRole('option', { name: 'ECE' }));
     await user.click(screen.getByRole('button', { name: /apply filters/i }));
 
     expect(await screen.findByText('45')).toBeInTheDocument();
+    expect(mockExecuteMetric).toHaveBeenCalledWith(
+      501,
+      expect.objectContaining({
+        runtimeFilters: expect.arrayContaining([
+          expect.objectContaining({ field: 'Department', operator: 'IN', values: ['CS', 'ECE'] }),
+        ]),
+      })
+    );
 
-    await user.click(screen.getByRole('button', { name: /reset filters/i }));
+    await user.click(screen.getByRole('button', { name: /remove department cs filter/i }));
+    await waitFor(() => {
+      expect(mockExecuteMetric).toHaveBeenCalledWith(
+        501,
+        expect.objectContaining({
+          runtimeFilters: [expect.objectContaining({ field: 'Department', operator: 'EQ', value: 'ECE' })],
+        })
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: /clear all/i }));
     expect((await screen.findAllByText('120')).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('passes active date preset and categorical filters to Excel export', async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+    await screen.findAllByText('120');
+
+    await user.selectOptions(screen.getByLabelText('Date preset'), 'this_month');
+    await user.click(screen.getByRole('button', { name: /apply filters/i }));
+    await waitFor(() => {
+      expect(mockExecuteMetric).toHaveBeenCalledWith(
+        501,
+        expect.objectContaining({
+          dateField: 'Enrollment Date',
+        })
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: /^excel$/i }));
+    await waitFor(() => {
+      expect(mockDownloadExport).toHaveBeenCalledWith(
+        10,
+        'excel',
+        expect.objectContaining({
+          dateField: 'Enrollment Date',
+          dateFrom: expect.any(String),
+          dateTo: expect.any(String),
+        })
+      );
+    });
   });
 
   it('edits a widget via the three-dot menu and updates title & visualization', async () => {

@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Database,
   Download,
@@ -29,12 +31,15 @@ import type {
   WidgetType,
 } from '../../types';
 import { formatTimestamp, hasWorkspaceRole } from '../../utils/format';
+import { buildGlobalDashboardSections } from '../../utils/dashboardLayoutEngine';
 import { EmptyState, ErrorBanner, LoadingSkeleton } from '../../components/common/StateViews';
 import { ExplainNumbersModal } from '../../components/widgets/ExplainNumbersModal';
 import {
   ActiveDashboardFilters,
+  CrossFilterState,
   DashboardFilterBar,
   EMPTY_FILTERS,
+  sanitizeFiltersForFields,
   toRuntimeFilterList,
 } from '../../components/widgets/DashboardFilterBar';
 import { WidgetCard } from '../../components/widgets/WidgetCard';
@@ -65,9 +70,12 @@ export function DashboardBuilderPage() {
   const [descInput, setDescInput] = useState('');
   const [editLayoutMode, setEditLayoutMode] = useState(false);
   const [savingLayout, setSavingLayout] = useState(false);
+  const [detailedExpanded, setDetailedExpanded] = useState(true);
 
-  // Active runtime filters
+  // Active runtime filters + chart cross-filtering + monotonic request guard
   const [appliedFilters, setAppliedFilters] = useState<ActiveDashboardFilters>(EMPTY_FILTERS);
+  const [crossFilter, setCrossFilter] = useState<CrossFilterState | null>(null);
+  const requestSeqRef = useRef(0);
 
   // Modals
   const [addInsightOpen, setAddInsightOpen] = useState(false);
@@ -82,8 +90,12 @@ export function DashboardBuilderPage() {
   const [exporting, setExporting] = useState<'csv' | 'excel' | null>(null);
 
   const buildExecutionPayload = useCallback(
-    (filtersState: ActiveDashboardFilters, forceRefresh: boolean): MetricExecutionPayload => {
-      const runtimeFilters = toRuntimeFilterList(filtersState);
+    (
+      filtersState: ActiveDashboardFilters,
+      forceRefresh: boolean,
+      activeCrossFilter: CrossFilterState | null = null
+    ): MetricExecutionPayload => {
+      const runtimeFilters = toRuntimeFilterList(filtersState, activeCrossFilter);
       const hasDate = Boolean(filtersState.dateField && (filtersState.dateFrom || filtersState.dateTo));
       return {
         forceRefresh,
@@ -96,17 +108,62 @@ export function DashboardBuilderPage() {
     []
   );
 
+  const refreshCascadingFilters = useCallback(
+    async (
+      dashId: number,
+      filtersState: ActiveDashboardFilters,
+      activeCrossFilter: CrossFilterState | null = null
+    ) => {
+      if (typeof dashboardService.getCascadingFilters !== 'function') return;
+      try {
+        const payload = buildExecutionPayload(filtersState, false, activeCrossFilter);
+        const meta = await dashboardService.getCascadingFilters(dashId, payload);
+        if (meta && Array.isArray(meta.filterFields)) {
+          setFilterFields(meta.filterFields);
+        }
+      } catch {
+        // Non-fatal: keep existing filter options visible if cascading lookup fails
+      }
+    },
+    [buildExecutionPayload]
+  );
+
+  const persistFiltersToSession = useCallback(
+    (dashId: number, filtersState: ActiveDashboardFilters) => {
+      try {
+        sessionStorage.setItem(
+          `insightforge_dash_filters_${dashId}`,
+          JSON.stringify(filtersState)
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    },
+    []
+  );
+
   const fetchWidgetData = useCallback(
     async (
       widgetList: WidgetConfig[],
       filtersState: ActiveDashboardFilters,
-      forceRefresh = false
+      forceRefresh = false,
+      activeCrossFilter: CrossFilterState | null = crossFilter
     ) => {
-      const payload = buildExecutionPayload(filtersState, forceRefresh);
+      const seq = ++requestSeqRef.current;
+      const basePayload = buildExecutionPayload(filtersState, forceRefresh, null);
+      const crossPayload = activeCrossFilter
+        ? buildExecutionPayload(filtersState, forceRefresh, activeCrossFilter)
+        : basePayload;
+
       await Promise.all(
         widgetList.map(async (w) => {
+          const payload =
+            activeCrossFilter && activeCrossFilter.sourceWidgetId !== w.id
+              ? crossPayload
+              : basePayload;
           try {
             const result = await metricService.execute(w.metricId, payload);
+            if (seq !== requestSeqRef.current) return;
             setWidgetResults((prev) => ({ ...prev, [w.id]: result }));
             setWidgetErrors((prev) => {
               const copy = { ...prev };
@@ -114,18 +171,20 @@ export function DashboardBuilderPage() {
               return copy;
             });
           } catch (err) {
+            if (seq !== requestSeqRef.current) return;
             setWidgetErrors((prev) => ({ ...prev, [w.id]: extractApiError(err) }));
           }
         })
       );
     },
-    [buildExecutionPayload]
+    [buildExecutionPayload, crossFilter]
   );
 
   const loadDashboard = useCallback(async () => {
     if (!dashboardId) return;
     setLoading(true);
     setError(null);
+    setCrossFilter(null);
     try {
       const [dash, filterMeta] = await Promise.all([
         dashboardService.get(dashboardId),
@@ -135,6 +194,18 @@ export function DashboardBuilderPage() {
       setWidgets(dash.widgets);
       setTitleInput(dash.name);
       setDescInput(dash.description || '');
+
+      let initialFilters = sanitizeFiltersForFields(EMPTY_FILTERS, filterMeta.filterFields);
+      try {
+        const stored = sessionStorage.getItem(`insightforge_dash_filters_${dashboardId}`);
+        if (stored) {
+          const parsed = JSON.parse(stored) as ActiveDashboardFilters;
+          initialFilters = sanitizeFiltersForFields(parsed, filterMeta.filterFields);
+        }
+      } catch {
+        // Ignore malformed saved filters
+      }
+      setAppliedFilters(initialFilters);
       setFilterFields(filterMeta.filterFields);
 
       const [mList, dsList] = await Promise.all([
@@ -144,13 +215,16 @@ export function DashboardBuilderPage() {
       setMetrics(mList);
       setDatasets(dsList);
 
-      await fetchWidgetData(dash.widgets, appliedFilters, false);
+      await fetchWidgetData(dash.widgets, initialFilters, false, null);
+      if (toRuntimeFilterList(initialFilters).length > 0 || initialFilters.dateFrom || initialFilters.dateTo) {
+        void refreshCascadingFilters(dash.id, initialFilters, null);
+      }
     } catch (err) {
       setError(extractApiError(err));
     } finally {
       setLoading(false);
     }
-  }, [dashboardId, fetchWidgetData, appliedFilters]);
+  }, [dashboardId, fetchWidgetData, refreshCascadingFilters]);
 
   useEffect(() => {
     void loadDashboard();
@@ -159,19 +233,78 @@ export function DashboardBuilderPage() {
 
   const handleApplyFilters = async (nextFilters: ActiveDashboardFilters) => {
     setAppliedFilters(nextFilters);
+    if (dashboard) {
+      persistFiltersToSession(dashboard.id, nextFilters);
+    }
     setFiltering(true);
     try {
-      await fetchWidgetData(widgets, nextFilters, false);
+      await Promise.all([
+        fetchWidgetData(widgets, nextFilters, false, crossFilter),
+        dashboard ? refreshCascadingFilters(dashboard.id, nextFilters, crossFilter) : Promise.resolve(),
+      ]);
     } finally {
       setFiltering(false);
     }
   };
 
   const handleResetFilters = async () => {
-    setAppliedFilters(EMPTY_FILTERS);
+    const clean = sanitizeFiltersForFields(EMPTY_FILTERS, filterFields);
+    setAppliedFilters(clean);
+    setCrossFilter(null);
+    if (dashboard) {
+      try {
+        sessionStorage.removeItem(`insightforge_dash_filters_${dashboard.id}`);
+      } catch {
+        // Ignore storage error
+      }
+    }
     setFiltering(true);
     try {
-      await fetchWidgetData(widgets, EMPTY_FILTERS, false);
+      await Promise.all([
+        fetchWidgetData(widgets, clean, false, null),
+        dashboard ? refreshCascadingFilters(dashboard.id, clean, null) : Promise.resolve(),
+      ]);
+    } finally {
+      setFiltering(false);
+    }
+  };
+
+  const handleCrossFilterSelect = async (widget: WidgetConfig, field: string, value: string) => {
+    const isSame =
+      crossFilter &&
+      crossFilter.sourceWidgetId === widget.id &&
+      crossFilter.field === field &&
+      crossFilter.value === value;
+    const nextCross: CrossFilterState | null = isSame
+      ? null
+      : {
+          field,
+          value,
+          sourceWidgetId: widget.id,
+          sourceWidgetTitle: widget.title,
+        };
+    setCrossFilter(nextCross);
+    setFiltering(true);
+    try {
+      await Promise.all([
+        fetchWidgetData(widgets, appliedFilters, false, nextCross),
+        dashboard
+          ? refreshCascadingFilters(dashboard.id, appliedFilters, nextCross)
+          : Promise.resolve(),
+      ]);
+    } finally {
+      setFiltering(false);
+    }
+  };
+
+  const handleClearCrossFilter = async () => {
+    setCrossFilter(null);
+    setFiltering(true);
+    try {
+      await Promise.all([
+        fetchWidgetData(widgets, appliedFilters, false, null),
+        dashboard ? refreshCascadingFilters(dashboard.id, appliedFilters, null) : Promise.resolve(),
+      ]);
     } finally {
       setFiltering(false);
     }
@@ -377,7 +510,8 @@ export function DashboardBuilderPage() {
     if (!dashboard) return;
     setExporting(format);
     try {
-      await dashboardService.downloadExport(dashboard.id, format);
+      const exportPayload = buildExecutionPayload(appliedFilters, false, crossFilter);
+      await dashboardService.downloadExport(dashboard.id, format, exportPayload);
       notify('success', `Exported dashboard as ${format.toUpperCase()}.`);
     } catch (err) {
       notify('error', extractApiError(err));
@@ -399,6 +533,11 @@ export function DashboardBuilderPage() {
     return times.length > 0 ? times[times.length - 1] : dashboard?.updatedAt ?? null;
   }, [widgetResults, dashboard]);
 
+  const sections = useMemo(
+    () => buildGlobalDashboardSections(widgets, metrics),
+    [widgets, metrics]
+  );
+
   const canEdit = hasWorkspaceRole(activeWorkspace?.currentUserRole, 'EDITOR');
 
   if (loading) return <LoadingSkeleton rows={4} />;
@@ -406,6 +545,43 @@ export function DashboardBuilderPage() {
   if (!dashboard) return null;
 
   let kpiCounter = 0;
+
+  const renderWidgetCard = (widget: WidgetConfig, overrideColSpan?: number) => {
+    const accentIdx = widget.widgetType === 'KPI' ? kpiCounter++ : 0;
+    return (
+      <WidgetCard
+        key={widget.id}
+        widget={widget}
+        result={widgetResults[widget.id]}
+        error={widgetErrors[widget.id]}
+        canEdit={canEdit}
+        editLayoutMode={editLayoutMode}
+        accentIndex={accentIdx}
+        overrideColSpan={overrideColSpan}
+        selectedCrossFilterValue={
+          crossFilter &&
+          crossFilter.sourceWidgetId === widget.id &&
+          crossFilter.field === widgetResults[widget.id]?.explanation.groupByField
+            ? crossFilter.value
+            : null
+        }
+        onCrossFilterSelect={(field, value) =>
+          void handleCrossFilterSelect(widget, field, value)
+        }
+        onDragStart={() => setDraggedWidgetId(widget.id)}
+        onDrop={() => handleDropOnWidget(widget.id)}
+        onEdit={() => setEditingWidget(widget)}
+        onChangeViz={(nextType) => void handleQuickChangeViz(widget, nextType)}
+        onResize={(patch) => handleResizeWidget(widget.id, patch)}
+        onRefresh={() => void fetchWidgetData([widget], appliedFilters, true)}
+        onExplain={() => {
+          const res = widgetResults[widget.id];
+          if (res) setExplainTarget({ title: widget.title, result: res });
+        }}
+        onDelete={() => setConfirmDeleteWidget(widget)}
+      />
+    );
+  };
 
   return (
     <div className="space-y-5">
@@ -540,13 +716,20 @@ export function DashboardBuilderPage() {
       {/* Real Interactive Dashboard Filter Toolbar */}
       <DashboardFilterBar
         filterFields={filterFields}
-        applied={appliedFilters}
+        appliedFilters={appliedFilters}
+        crossFilter={crossFilter}
         loading={filtering}
+        onDraftChange={(draft) => {
+          if (dashboard) {
+            void refreshCascadingFilters(dashboard.id, draft, crossFilter);
+          }
+        }}
         onApply={handleApplyFilters}
         onReset={handleResetFilters}
+        onClearCrossFilter={() => void handleClearCrossFilter()}
       />
 
-      {/* Responsive Analytics Grid */}
+      {/* Global Executive Dashboard Hierarchy */}
       {widgets.length === 0 ? (
         <EmptyState
           icon={<Sparkles className="w-6 h-6" />}
@@ -564,33 +747,95 @@ export function DashboardBuilderPage() {
             ) : undefined
           }
         />
+      ) : editLayoutMode ? (
+        <section aria-label="Layout Editor Grid" className="space-y-3">
+          <div className="flex items-center justify-between rounded-xl border border-purple-500/30 bg-purple-500/10 px-4 py-2.5 text-xs text-purple-200">
+            <span>
+              <strong>Layout Edit Mode:</strong> Drag cards to reorder or adjust W (columns) and H (height), then click <strong>Save Layout</strong>.
+            </span>
+          </div>
+          <div className={`grid grid-cols-1 lg:grid-cols-12 gap-5 ${filtering ? 'opacity-75 transition-opacity' : ''}`}>
+            {widgets.map((widget) => renderWidgetCard(widget))}
+          </div>
+        </section>
       ) : (
-        <div className={`grid grid-cols-1 lg:grid-cols-12 gap-5 ${filtering ? 'opacity-75 transition-opacity' : ''}`}>
-          {widgets.map((widget) => {
-            const accentIdx = widget.widgetType === 'KPI' ? kpiCounter++ : 0;
-            return (
-              <WidgetCard
-                key={widget.id}
-                widget={widget}
-                result={widgetResults[widget.id]}
-                error={widgetErrors[widget.id]}
-                canEdit={canEdit}
-                editLayoutMode={editLayoutMode}
-                accentIndex={accentIdx}
-                onDragStart={() => setDraggedWidgetId(widget.id)}
-                onDrop={() => handleDropOnWidget(widget.id)}
-                onEdit={() => setEditingWidget(widget)}
-                onChangeViz={(nextType) => void handleQuickChangeViz(widget, nextType)}
-                onResize={(patch) => handleResizeWidget(widget.id, patch)}
-                onRefresh={() => void fetchWidgetData([widget], appliedFilters, true)}
-                onExplain={() => {
-                  const res = widgetResults[widget.id];
-                  if (res) setExplainTarget({ title: widget.title, result: res });
-                }}
-                onDelete={() => setConfirmDeleteWidget(widget)}
-              />
-            );
-          })}
+        <div className={`space-y-6 ${filtering ? 'opacity-75 transition-opacity' : ''}`}>
+          {/* Section C: Executive KPI Summary */}
+          {sections.executiveKpis.length > 0 && (
+            <section aria-label="Executive KPI Summary" className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Executive Summary
+                </h2>
+                <span className="text-[11px] text-slate-500">
+                  {sections.executiveKpis.length} key metric{sections.executiveKpis.length === 1 ? '' : 's'}
+                </span>
+              </div>
+              <div className={sections.kpiGridClass}>
+                {sections.executiveKpis.map((widget) => renderWidgetCard(widget, 12))}
+              </div>
+            </section>
+          )}
+
+          {/* Section D: Main Analytics */}
+          {sections.mainAnalytics.length > 0 && (
+            <section aria-label="Main Analytics" className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Primary Analytics
+                </h2>
+                <span className="text-[11px] text-slate-500">
+                  Click any bar, slice, or point to cross-filter
+                </span>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                {sections.mainAnalytics.map((item) =>
+                  renderWidgetCard(item.widget, item.colSpan)
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Section E: Detailed Insights (Collapsible) */}
+          {sections.detailedInsights.length > 0 && (
+            <section aria-label="Detailed Insights" className="space-y-3">
+              <div className="flex items-center justify-between border-t border-slate-800/80 pt-4">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Detailed Insights
+                  </h2>
+                  <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                    {sections.detailedInsights.length}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailedExpanded((v) => !v)}
+                  aria-expanded={detailedExpanded}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300 hover:border-slate-600 hover:text-white"
+                >
+                  {detailedExpanded ? (
+                    <>
+                      <ChevronUp className="h-3.5 w-3.5" />
+                      Collapse
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="h-3.5 w-3.5" />
+                      Expand ({sections.detailedInsights.length})
+                    </>
+                  )}
+                </button>
+              </div>
+              {detailedExpanded && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  {sections.detailedInsights.map((item) =>
+                    renderWidgetCard(item.widget, item.colSpan)
+                  )}
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
 

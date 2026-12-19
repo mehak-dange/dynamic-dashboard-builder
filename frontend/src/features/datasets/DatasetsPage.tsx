@@ -127,7 +127,7 @@ export function DatasetsPage() {
         >
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <UploadCloud className="w-4 h-4 text-brand-500" />
-            Upload CSV Dataset
+            Upload CSV or Excel Dataset
           </h2>
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
@@ -157,12 +157,12 @@ export function DatasetsPage() {
             </div>
             <div>
               <label htmlFor="ds-file" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                CSV File (max 10 MB)
+                CSV or Excel (.xlsx) File (max 10 MB)
               </label>
               <input
                 id="ds-file"
                 type="file"
-                accept=".csv,text/csv"
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 required
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 className="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100"

@@ -17,8 +17,8 @@ import { EmptyState, ErrorBanner, LoadingSkeleton } from '../../components/commo
 import { WidgetChartRenderer } from '../../components/charts/WidgetChartRenderer';
 import { ExplainNumbersModal } from '../../components/widgets/ExplainNumbersModal';
 
-const AGGREGATIONS: AggregationType[] = ['SUM', 'COUNT', 'AVG', 'MIN', 'MAX'];
-const OPERATORS: FilterOperator[] = ['EQ', 'NEQ', 'GT', 'GTE', 'LT', 'LTE', 'CONTAINS'];
+const AGGREGATIONS: AggregationType[] = ['SUM', 'COUNT', 'COUNT_DISTINCT', 'AVG', 'MIN', 'MAX'];
+const OPERATORS: FilterOperator[] = ['EQ', 'NEQ', 'IN', 'GT', 'GTE', 'LT', 'LTE', 'CONTAINS'];
 
 export function MetricStudioPage() {
   const { activeWorkspace } = useWorkspace();
@@ -81,7 +81,7 @@ export function MetricStudioPage() {
 
   const validTargetFields = useMemo(() => {
     if (!selectedDataset) return [];
-    return aggregationType === 'COUNT'
+    return aggregationType === 'COUNT' || aggregationType === 'COUNT_DISTINCT'
       ? selectedDataset.columns
       : selectedDataset.columns.filter((c) => c.numeric);
   }, [selectedDataset, aggregationType]);
@@ -127,7 +127,7 @@ export function MetricStudioPage() {
     metricField,
     aggregationType,
     groupByField: groupByField || null,
-    filters: filters.filter((f) => f.field && f.value.trim()),
+    filters: filters.filter((f) => f.field && (f.value || '').trim()),
     dateField: dateField || null,
     dateFrom: dateField && dateFrom ? dateFrom : null,
     dateTo: dateField && dateTo ? dateTo : null,
