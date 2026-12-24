@@ -377,13 +377,11 @@ public class DatasetService {
     @CacheEvict(value = CacheConfig.METRIC_RESULTS_CACHE, allEntries = true)
     public void deleteDataset(Long datasetId, Long userId) {
         Dataset dataset = loadAuthorizedDataset(datasetId, userId, WorkspaceRole.EDITOR);
-        WorkspaceMember member = accessService.requireMembership(
-                dataset.getWorkspace().getId(),
-                userId,
-                WorkspaceRole.EDITOR
-        );
-
+        Long workspaceId = dataset.getWorkspace().getId();
         String deletedName = dataset.getName();
+
+        // Delete dependent records in strict foreign-key order using bulk JPQL deletes
+        // (flush + clear prevents Hibernate orphanRemoval StaleStateException on columns)
         List<Long> metricIds = metricRepository.findIdsByDatasetId(datasetId);
         if (!metricIds.isEmpty()) {
             widgetRepository.deleteByMetricDefinitionIdIn(metricIds);
@@ -392,8 +390,13 @@ public class DatasetService {
         cellRepository.deleteByDatasetId(datasetId);
         rowRepository.deleteByDatasetId(datasetId);
         columnRepository.deleteByDatasetId(datasetId);
-        datasetRepository.delete(dataset);
+        datasetRepository.deleteByIdDirect(datasetId);
 
+        WorkspaceMember member = accessService.requireMembership(
+                workspaceId,
+                userId,
+                WorkspaceRole.EDITOR
+        );
         auditService.record(
                 member.getWorkspace(),
                 member.getUser(),

@@ -17,7 +17,7 @@ public interface DatasetCellRepository extends JpaRepository<DatasetCell, Long> 
             """)
     List<DatasetCell> findAllByRowIdInWithColumn(@Param("rowIds") List<Long> rowIds);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM DatasetCell c WHERE c.dataset.id = :datasetId")
     void deleteByDatasetId(@Param("datasetId") Long datasetId);
 

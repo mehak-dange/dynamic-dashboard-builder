@@ -12,7 +12,7 @@ public interface DatasetRowRepository extends JpaRepository<DatasetRow, Long> {
 
     Page<DatasetRow> findByDatasetIdOrderByRowIndexAsc(Long datasetId, Pageable pageable);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM DatasetRow r WHERE r.dataset.id = :datasetId")
     void deleteByDatasetId(@Param("datasetId") Long datasetId);
 }

@@ -26,7 +26,7 @@ public interface MetricDefinitionRepository extends JpaRepository<MetricDefiniti
     @Query("SELECT m.id FROM MetricDefinition m WHERE m.dataset.id = :datasetId")
     List<Long> findIdsByDatasetId(@Param("datasetId") Long datasetId);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM MetricDefinition m WHERE m.dataset.id = :datasetId")
     void deleteByDatasetId(@Param("datasetId") Long datasetId);
 }

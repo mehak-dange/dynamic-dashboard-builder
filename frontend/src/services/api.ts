@@ -179,7 +179,7 @@ export const dashboardService = {
   },
   refreshWidget: async (widgetId: number, payload?: MetricExecutionPayload) =>
     (await apiClient.post<MetricResult>(`/api/widgets/${widgetId}/refresh`, payload ?? { forceRefresh: true })).data,
-  downloadExport: async (dashboardId: number, format: 'csv' | 'excel', filterPayload?: MetricExecutionPayload) => {
+  downloadExport: async (dashboardId: number, format: 'csv' | 'excel' | 'pdf', filterPayload?: MetricExecutionPayload) => {
     const response = filterPayload
       ? await apiClient.post<Blob>(`/api/dashboards/${dashboardId}/export/${format}`, filterPayload, {
           responseType: 'blob',
@@ -189,7 +189,8 @@ export const dashboardService = {
         });
     const disposition = response.headers['content-disposition'] as string | undefined;
     const match = disposition?.match(/filename="?([^"]+)"?/i);
-    const fallbackName = `dashboard-${dashboardId}.${format === 'excel' ? 'xlsx' : 'csv'}`;
+    const ext = format === 'excel' ? 'xlsx' : format === 'pdf' ? 'pdf' : 'csv';
+    const fallbackName = `dashboard-${dashboardId}.${ext}`;
     const filename = match?.[1] || fallbackName;
     const url = window.URL.createObjectURL(response.data);
     const link = document.createElement('a');

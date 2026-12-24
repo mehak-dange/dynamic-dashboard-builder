@@ -447,6 +447,23 @@ describe('DashboardBuilderPage interactive workflows', () => {
     });
   });
 
+  it('downloads complete dashboard as PDF with active filters', async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+    await screen.findAllByText('120');
+
+    await user.click(screen.getByRole('button', { name: /download dashboard/i }));
+    await waitFor(() => {
+      expect(mockDownloadExport).toHaveBeenCalledWith(
+        10,
+        'pdf',
+        expect.objectContaining({
+          forceRefresh: false,
+        })
+      );
+    });
+  });
+
   it('toggles the collapsible filter bar to keep the canvas full-screen by default', async () => {
     const user = userEvent.setup();
     renderBuilder();

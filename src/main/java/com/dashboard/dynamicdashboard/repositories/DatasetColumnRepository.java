@@ -12,7 +12,7 @@ public interface DatasetColumnRepository extends JpaRepository<DatasetColumn, Lo
 
     List<DatasetColumn> findByDatasetIdOrderByColumnIndexAsc(Long datasetId);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM DatasetColumn c WHERE c.dataset.id = :datasetId")
     void deleteByDatasetId(@Param("datasetId") Long datasetId);
 }

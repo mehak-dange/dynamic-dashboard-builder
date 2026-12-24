@@ -27,7 +27,7 @@ public interface WidgetConfigRepository extends JpaRepository<WidgetConfig, Long
     @Query("DELETE FROM WidgetConfig w WHERE w.metricDefinition.id = :metricId")
     void deleteByMetricDefinitionId(@Param("metricId") Long metricId);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM WidgetConfig w WHERE w.metricDefinition.id IN :metricIds")
     void deleteByMetricDefinitionIdIn(@Param("metricIds") List<Long> metricIds);
 

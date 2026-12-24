@@ -29,6 +29,8 @@ export function DatasetsPage() {
 
   const [selectedPreview, setSelectedPreview] = useState<DatasetPreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<Dataset | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadDatasets = useCallback(async () => {
     if (!activeWorkspace) {
@@ -109,16 +111,22 @@ export function DatasetsPage() {
     }
   };
 
-  const handleDelete = async (dataset: Dataset) => {
+  const handleConfirmDelete = async () => {
+    if (!confirmDelete) return;
+    setDeleting(true);
     try {
-      await datasetService.remove(dataset.id);
-      if (selectedPreview?.datasetId === dataset.id) {
+      await datasetService.remove(confirmDelete.id);
+      if (selectedPreview?.datasetId === confirmDelete.id) {
         setSelectedPreview(null);
       }
+      const deletedName = confirmDelete.name;
+      setConfirmDelete(null);
       await loadDatasets();
-      notify('success', `Deleted dataset "${dataset.name}".`);
+      notify('success', `Deleted dataset "${deletedName}".`);
     } catch (err) {
       notify('error', extractApiError(err));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -307,7 +315,7 @@ export function DatasetsPage() {
                     {canEdit && (
                       <button
                         type="button"
-                        onClick={() => handleDelete(ds)}
+                        onClick={() => setConfirmDelete(ds)}
                         aria-label={`Delete ${ds.name}`}
                         className="rounded-lg border border-rose-200 dark:border-rose-900 p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
                       >
@@ -422,6 +430,48 @@ export function DatasetsPage() {
             </>
           )}
         </section>
+      )}
+
+      {/* Delete Dataset Confirmation Modal */}
+      {confirmDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dataset-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 p-6 shadow-2xl space-y-4">
+            <div>
+              <h3 id="delete-dataset-title" className="text-lg font-bold text-slate-900 dark:text-white">
+                Delete dataset?
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                Permanently remove <strong className="text-slate-900 dark:text-white">"{confirmDelete.name}"</strong> ({confirmDelete.rowCount} rows) along with its saved metrics and any dashboard widgets referencing it.
+              </p>
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                Other datasets and dashboards in this workspace will remain untouched. This action cannot be undone.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(null)}
+                className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-navy-800 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => void handleConfirmDelete()}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-60"
+              >
+                {deleting ? 'Deleting...' : 'Delete Dataset'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -8,6 +8,7 @@ import {
   Clock,
   Database,
   Download,
+  FileDown,
   FileSpreadsheet,
   Filter,
   LayoutGrid,
@@ -90,7 +91,7 @@ export function DashboardBuilderPage() {
   // Drag & drop + explain + export
   const [draggedWidgetId, setDraggedWidgetId] = useState<number | null>(null);
   const [explainTarget, setExplainTarget] = useState<{ title: string; result: MetricResult } | null>(null);
-  const [exporting, setExporting] = useState<'csv' | 'excel' | null>(null);
+  const [exporting, setExporting] = useState<'csv' | 'excel' | 'pdf' | null>(null);
 
   const buildExecutionPayload = useCallback(
     (
@@ -509,13 +510,18 @@ export function DashboardBuilderPage() {
     setWidgets((prev) => prev.map((w) => (w.id === widgetId ? { ...w, ...patch } : w)));
   };
 
-  const handleExport = async (format: 'csv' | 'excel') => {
+  const handleExport = async (format: 'csv' | 'excel' | 'pdf') => {
     if (!dashboard) return;
     setExporting(format);
     try {
       const exportPayload = buildExecutionPayload(appliedFilters, false, crossFilter);
       await dashboardService.downloadExport(dashboard.id, format, exportPayload);
-      notify('success', `Exported dashboard as ${format.toUpperCase()}.`);
+      notify(
+        'success',
+        format === 'pdf'
+          ? 'Downloaded complete dashboard PDF report.'
+          : `Exported dashboard as ${format.toUpperCase()}.`
+      );
     } catch (err) {
       notify('error', extractApiError(err));
     } finally {
@@ -689,6 +695,16 @@ export function DashboardBuilderPage() {
             >
               <RefreshCw className={`w-3.5 h-3.5 ${filtering ? 'animate-spin' : ''}`} />
               Refresh All
+            </button>
+
+            <button
+              type="button"
+              disabled={exporting !== null}
+              onClick={() => handleExport('pdf')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/50 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-500/25 transition-colors disabled:opacity-50"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              {exporting === 'pdf' ? 'Generating PDF...' : 'Download Dashboard'}
             </button>
 
             <button
