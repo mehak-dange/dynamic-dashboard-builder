@@ -165,8 +165,8 @@ export function WidgetChartRenderer({
     const isDonut = widgetType === 'DONUT';
     const totalSum = result.series.reduce((acc, item) => acc + Math.max(0, item.value), 0);
     return (
-      <div className={`${heightClass} flex flex-col justify-between gap-2`}>
-        <div className="relative flex-1 min-h-[145px]">
+      <div className={`${heightClass} flex flex-col justify-between gap-2 overflow-hidden`}>
+        <div className="relative flex-1 min-h-[135px]">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -175,8 +175,8 @@ export function WidgetChartRenderer({
                 nameKey="label"
                 cx="50%"
                 cy="50%"
-                innerRadius={isDonut ? 44 : 0}
-                outerRadius={70}
+                innerRadius={isDonut ? 40 : 0}
+                outerRadius={62}
                 paddingAngle={isDonut ? 3 : 1}
                 stroke="none"
                 onClick={(entry) => handleLabelClick((entry as { label?: string })?.label)}
@@ -202,7 +202,7 @@ export function WidgetChartRenderer({
             </div>
           )}
         </div>
-        <div className="max-h-20 overflow-y-auto space-y-1 pr-1 text-[11px]">
+        <div className="max-h-20 overflow-y-auto overflow-x-hidden space-y-0.5 pr-1 text-[11px]">
           {result.series.slice(0, 6).map((item, idx) => {
             const pct = totalSum > 0 ? ((Math.max(0, item.value) / totalSum) * 100).toFixed(1) : '0.0';
             return (
@@ -210,14 +210,14 @@ export function WidgetChartRenderer({
                 key={`${item.label}-${idx}`}
                 type="button"
                 onClick={() => handleLabelClick(item.label)}
-                className={`flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left transition hover:bg-white/[0.04] ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-0.5 text-left transition hover:bg-white/[0.04] ${
                   canCrossFilter ? 'cursor-pointer' : 'cursor-default'
                 }`}
                 style={{ opacity: cellOpacity(item.label) }}
               >
                 <span className="flex min-w-0 items-center gap-1.5 text-slate-600 dark:text-slate-300">
                   <span
-                    className="h-2 w-2 shrink-0 rounded-sm"
+                    className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
                   />
                   <span className="truncate">{item.label}</span>

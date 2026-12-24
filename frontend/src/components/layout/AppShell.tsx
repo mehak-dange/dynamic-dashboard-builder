@@ -204,7 +204,7 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1680px] flex-1 px-3 py-4 sm:px-5 sm:py-5 lg:px-6">
+        <main className="w-full max-w-none flex-1 px-3 py-3 sm:px-5 sm:py-4 lg:px-6">
           <Outlet />
         </main>
       </div>

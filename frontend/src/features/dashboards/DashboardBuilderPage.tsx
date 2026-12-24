@@ -9,6 +9,7 @@ import {
   Database,
   Download,
   FileSpreadsheet,
+  Filter,
   LayoutGrid,
   Plus,
   RefreshCw,
@@ -39,6 +40,7 @@ import {
   CrossFilterState,
   DashboardFilterBar,
   EMPTY_FILTERS,
+  countActiveFilterItems,
   sanitizeFiltersForFields,
   toRuntimeFilterList,
 } from '../../components/widgets/DashboardFilterBar';
@@ -71,7 +73,7 @@ export function DashboardBuilderPage() {
   const [editLayoutMode, setEditLayoutMode] = useState(false);
   const [savingLayout, setSavingLayout] = useState(false);
   const [detailedExpanded, setDetailedExpanded] = useState(true);
-  const [filtersCollapsed, setFiltersCollapsed] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Active runtime filters + chart cross-filtering + monotonic request guard
   const [appliedFilters, setAppliedFilters] = useState<ActiveDashboardFilters>(EMPTY_FILTERS);
@@ -539,6 +541,11 @@ export function DashboardBuilderPage() {
     [widgets, metrics]
   );
 
+  const activeFilterCount = useMemo(
+    () => countActiveFilterItems(appliedFilters, crossFilter),
+    [appliedFilters, crossFilter]
+  );
+
   const canEdit = hasWorkspaceRole(activeWorkspace?.currentUserRole, 'EDITOR');
 
   if (loading) return <LoadingSkeleton rows={4} />;
@@ -586,63 +593,83 @@ export function DashboardBuilderPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Premium Dashboard Toolbar */}
-      <header className="surface space-y-3 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0 flex-1">
+    <div className="space-y-4">
+      {/* Compact Full-Screen BI Header */}
+      <header className="surface px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <Link
               to="/app/dashboards"
-              className="mt-1 rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-navy-800"
+              className="rounded-xl border border-slate-200 dark:border-white/10 p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/[0.04]"
               aria-label="Back to dashboards"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="min-w-0 flex-1">
-              {canEdit && editLayoutMode ? (
-                <input
-                  value={titleInput}
-                  onChange={(e) => setTitleInput(e.target.value)}
-                  aria-label="Dashboard title"
-                  className="w-full text-2xl font-bold bg-transparent border-b border-blue-500 focus:outline-none text-slate-900 dark:text-white"
-                />
-              ) : (
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  {dashboard.name}
-                </h1>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {canEdit && editLayoutMode ? (
+                  <input
+                    value={titleInput}
+                    onChange={(e) => setTitleInput(e.target.value)}
+                    aria-label="Dashboard title"
+                    className="text-xl font-bold bg-transparent border-b border-blue-500 focus:outline-none text-slate-900 dark:text-white"
+                  />
+                ) : (
+                  <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                    {dashboard.name}
+                  </h1>
+                )}
+                {primaryDatasetNames && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/[0.05] border border-white/[0.08] px-2 py-0.5 text-[11px] text-slate-300">
+                    <Database className="w-3 h-3 text-indigo-400" />
+                    {primaryDatasetNames}
+                  </span>
+                )}
+                {latestRefreshed && (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                    <Clock className="w-3 h-3 text-emerald-400" />
+                    Refreshed {formatTimestamp(latestRefreshed)}
+                  </span>
+                )}
+              </div>
               {canEdit && editLayoutMode ? (
                 <input
                   value={descInput}
                   onChange={(e) => setDescInput(e.target.value)}
                   placeholder="Add dashboard description..."
                   aria-label="Dashboard description"
-                  className="w-full text-xs bg-transparent text-slate-500 dark:text-slate-400 focus:outline-none mt-1"
+                  className="w-full text-xs bg-transparent text-slate-500 dark:text-slate-400 focus:outline-none mt-0.5"
                 />
               ) : (
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  {dashboard.description || 'Interactive workspace analytics board'}
+                <p className="text-xs text-slate-400 truncate mt-0.5">
+                  {dashboard.description || 'Real-time workspace analytics & explainable insights'}
                 </p>
               )}
-
-              <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-                {primaryDatasetNames && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-navy-800 px-2 py-0.5 text-slate-700 dark:text-slate-300">
-                    <Database className="w-3 h-3 text-blue-400" />
-                    {primaryDatasetNames}
-                  </span>
-                )}
-                {latestRefreshed && (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-emerald-400" />
-                    Refreshed {formatTimestamp(latestRefreshed)}
-                  </span>
-                )}
-              </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {filterFields.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((v) => !v)}
+                aria-expanded={filtersOpen}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                  filtersOpen || activeFilterCount > 0
+                    ? 'border-indigo-400/50 bg-indigo-500/15 text-indigo-200'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/[0.04]'
+                }`}
+              >
+                <Filter className="w-3.5 h-3.5" />
+                Filters
+                {activeFilterCount > 0 && (
+                  <span className="rounded-full bg-indigo-500 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            )}
+
             {canEdit && (
               <button
                 type="button"
@@ -715,12 +742,10 @@ export function DashboardBuilderPage() {
         </div>
       </header>
 
-      {/* Contoso-inspired Two-Column BI Workspace: Collapsible Left Filter Rail + Right Analytics Canvas */}
-      <div className="flex flex-col md:flex-row gap-4 items-start">
+      {/* Collapsible Top Filter Bar (preserves 100% full-width analytics canvas when closed) */}
+      {(filtersOpen || activeFilterCount > 0) && (
         <DashboardFilterBar
-          variant="sidebar"
-          collapsed={filtersCollapsed}
-          onToggleCollapse={() => setFiltersCollapsed((v) => !v)}
+          variant="toolbar"
           filterFields={filterFields}
           appliedFilters={appliedFilters}
           crossFilter={crossFilter}
@@ -734,8 +759,10 @@ export function DashboardBuilderPage() {
           onReset={handleResetFilters}
           onClearCrossFilter={() => void handleClearCrossFilter()}
         />
+      )}
 
-        <div className="dash-canvas flex-1 min-w-0 w-full">
+      {/* Full-Width BI Analytics Canvas */}
+      <div className="dash-canvas w-full min-w-0">
 
       {/* Global Executive Dashboard Hierarchy */}
       {widgets.length === 0 ? (
@@ -846,7 +873,6 @@ export function DashboardBuilderPage() {
           )}
         </div>
       )}
-        </div>
       </div>
 
       {/* Add Insight Modal */}

@@ -303,6 +303,7 @@ describe('DashboardBuilderPage interactive workflows', () => {
 
     expect((await screen.findAllByText('120')).length).toBeGreaterThanOrEqual(1);
 
+    await user.click(screen.getByRole('button', { name: /^filters$/i }));
     await user.click(screen.getByRole('button', { name: 'Department' }));
     await user.click(screen.getByRole('option', { name: 'CS' }));
     await user.click(screen.getByRole('option', { name: 'ECE' }));
@@ -337,6 +338,7 @@ describe('DashboardBuilderPage interactive workflows', () => {
     renderBuilder();
     await screen.findAllByText('120');
 
+    await user.click(screen.getByRole('button', { name: /^filters$/i }));
     await user.selectOptions(screen.getByLabelText('Date preset'), 'this_month');
     await user.click(screen.getByRole('button', { name: /apply filters/i }));
     await waitFor(() => {
@@ -445,16 +447,16 @@ describe('DashboardBuilderPage interactive workflows', () => {
     });
   });
 
-  it('collapses and expands the left filter rail to give charts more space', async () => {
+  it('toggles the collapsible filter bar to keep the canvas full-screen by default', async () => {
     const user = userEvent.setup();
     renderBuilder();
     await screen.findAllByText('120');
 
-    expect(screen.getByRole('button', { name: 'Department' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /collapse filters/i }));
     expect(screen.queryByRole('button', { name: 'Department' })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /expand filters/i }));
+    await user.click(screen.getByRole('button', { name: /^filters$/i }));
     expect(screen.getByRole('button', { name: 'Department' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^filters/i }));
+    expect(screen.queryByRole('button', { name: 'Department' })).not.toBeInTheDocument();
   });
 });
