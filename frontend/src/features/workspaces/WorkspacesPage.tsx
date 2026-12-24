@@ -128,7 +128,7 @@ export function WorkspacesPage() {
         {/* Create Workspace */}
         <form
           onSubmit={handleCreateWorkspace}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 space-y-4 h-fit"
+          className="surface p-5 space-y-4 h-fit"
         >
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <Plus className="w-4 h-4 text-brand-500" />
@@ -231,7 +231,7 @@ export function WorkspacesPage() {
 
       {/* Member Management */}
       {activeWorkspace && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-6 space-y-5">
+        <section className="surface p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">

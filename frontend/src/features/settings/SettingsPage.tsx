@@ -19,7 +19,7 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-6 space-y-4">
+      <section className="surface p-6 space-y-4">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
           <UserIcon className="w-4 h-4 text-brand-500" />
           User Profile
@@ -50,7 +50,7 @@ export function SettingsPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-6 flex items-center justify-between">
+      <section className="surface p-6 flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Interface Theme</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -67,7 +67,7 @@ export function SettingsPage() {
         </button>
       </section>
 
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-6 space-y-2">
+      <section className="surface p-6 space-y-2">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
           <Shield className="w-4 h-4 text-emerald-500" />
           Authentication & Token Strategy

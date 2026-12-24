@@ -3,11 +3,177 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html:not(.dark) {
+    color-scheme: light;
+  }
+
   body {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background:
+      radial-gradient(900px 420px at 100% -10%, rgba(79, 70, 229, 0.14), transparent 55%),
+      radial-gradient(700px 360px at -10% 0%, rgba(20, 184, 166, 0.08), transparent 50%),
+      #070910;
+    letter-spacing: -0.011em;
+  }
+
+  html:not(.dark) body {
+    background:
+      radial-gradient(900px 420px at 100% -10%, rgba(79, 70, 229, 0.08), transparent 55%),
+      #f4f6fb;
+    color: #0f172a;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background: rgba(99, 102, 241, 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(129, 140, 248, 0.95);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-xl border border-slate-200/80 bg-white text-slate-900 shadow-sm dark:border-white/[0.07] dark:bg-[#12192C] dark:text-slate-100 dark:shadow-card;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 dark:border-white/10 dark:bg-[#0E1524] dark:text-slate-100 dark:placeholder:text-slate-500;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500 active:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-55 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.06];
+  }
+
+  .section-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Dashboard analytics canvas layout
+   Container queries let the widget grids respond to the actual width of the
+   analytics canvas (after the nav + filter rail), instead of the viewport, so
+   the sidebar/filter/workspace each keep independent responsive behaviour.
+--------------------------------------------------------------------------- */
+.dash-canvas {
+  container-type: inline-size;
+  container-name: dash-canvas;
+}
+
+/* KPI row: compact single row on desktop, 3-up on medium canvas, 2-up/mobile. */
+.dash-kpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+@container dash-canvas (min-width: 320px) {
+  .dash-kpi-grid-2,
+  .dash-kpi-grid-3,
+  .dash-kpi-grid-4,
+  .dash-kpi-grid-5,
+  .dash-kpi-grid-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container dash-canvas (min-width: 520px) {
+  .dash-kpi-grid-3,
+  .dash-kpi-grid-4,
+  .dash-kpi-grid-5,
+  .dash-kpi-grid-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container dash-canvas (min-width: 760px) {
+  .dash-kpi-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container dash-canvas (min-width: 820px) {
+  .dash-kpi-grid-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@container dash-canvas (min-width: 880px) {
+  .dash-kpi-grid-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Chart grids: single column until the canvas is wide enough for 12 columns. */
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+@container dash-canvas (min-width: 672px) {
+  .dash-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .dash-span-1 { grid-column: span 1 / span 1; }
+  .dash-span-2 { grid-column: span 2 / span 2; }
+  .dash-span-3 { grid-column: span 3 / span 3; }
+  .dash-span-4 { grid-column: span 4 / span 4; }
+  .dash-span-5 { grid-column: span 5 / span 5; }
+  .dash-span-6 { grid-column: span 6 / span 6; }
+  .dash-span-7 { grid-column: span 7 / span 7; }
+  .dash-span-8 { grid-column: span 8 / span 8; }
+  .dash-span-9 { grid-column: span 9 / span 9; }
+  .dash-span-10 { grid-column: span 10 / span 10; }
+  .dash-span-11 { grid-column: span 11 / span 11; }
+  .dash-span-12 { grid-column: span 12 / span 12; }
+  .dash-start-1 { grid-column-start: 1; }
+  .dash-start-2 { grid-column-start: 2; }
+  .dash-start-3 { grid-column-start: 3; }
+  .dash-start-4 { grid-column-start: 4; }
+  .dash-start-5 { grid-column-start: 5; }
+  .dash-start-6 { grid-column-start: 6; }
+  .dash-start-7 { grid-column-start: 7; }
+  .dash-start-8 { grid-column-start: 8; }
+  .dash-start-9 { grid-column-start: 9; }
+  .dash-start-10 { grid-column-start: 10; }
+  .dash-start-11 { grid-column-start: 11; }
+  .dash-start-12 { grid-column-start: 12; }
 }

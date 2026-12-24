@@ -3,6 +3,8 @@ import type { MetricDefinition, WidgetConfig, WidgetType } from '../types';
 export interface PackedWidgetItem {
   widget: WidgetConfig;
   colSpan: number;
+  /** 1-based 12-column grid start used to centre a lone card; omitted in normal flow. */
+  startCol?: number;
 }
 
 export interface GlobalDashboardSections {
@@ -44,63 +46,126 @@ function defaultSpanForType(type: WidgetType): number {
   }
 }
 
+/**
+ * Container-query classes (rendered inside `.dash-canvas`) so the KPI row
+ * reacts to the analytics canvas width rather than the whole viewport.
+ */
 export function getKpiGridClass(count: number): string {
-  if (count <= 1) return 'grid grid-cols-1 gap-3';
-  if (count === 2) return 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-  if (count === 3) return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3';
-  if (count === 4) return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3';
-  if (count === 5) return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3';
-  return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3';
+  const safeCount = Math.max(1, Math.min(6, count));
+  return `dash-kpi-grid dash-kpi-grid-${safeCount}`;
+}
+
+interface FlexibleSpan {
+  widget: WidgetConfig;
+  pref: number;
+  min: number;
+  max: number;
+  fullRow: boolean;
+}
+
+function toFlexibleSpan(widget: WidgetConfig): FlexibleSpan {
+  const raw = widget.width && widget.width >= 3 && widget.width <= 12
+    ? widget.width
+    : defaultSpanForType(widget.widgetType);
+  const pref = Math.min(12, Math.max(1, Math.round(raw)));
+
+  if (pref >= 12) {
+    return { widget, pref: 12, min: 12, max: 12, fullRow: true };
+  }
+
+  if (widget.widgetType === 'KPI') {
+    const kpiPref = Math.max(4, pref);
+    return { widget, pref: kpiPref, min: Math.min(4, kpiPref), max: Math.max(6, kpiPref), fullRow: false };
+  }
+
+  if (widget.widgetType === 'PIE' || widget.widgetType === 'DONUT') {
+    return { widget, pref, min: Math.min(4, pref), max: Math.max(6, pref), fullRow: false };
+  }
+
+  return { widget, pref, min: Math.min(4, pref), max: Math.max(8, pref), fullRow: false };
 }
 
 /**
  * Packs a list of widgets into balanced 12-column rows so no row leaves awkward
- * partial-width empty gaps while preserving intended relative sizes.
+ * partial-width empty gaps while preserving intended relative sizes. Cards can
+ * flex by up to two columns to complete a row; composition cards stay compact,
+ * tables/full-width picks own a row, and a lone leftover card is centred instead
+ * of being stretched across the full canvas.
  */
 export function packIntoTwelveColumnRows(widgets: WidgetConfig[]): PackedWidgetItem[] {
   if (widgets.length === 0) return [];
 
-  const spans = widgets.map((w) => {
-    const raw = w.width && w.width >= 3 && w.width <= 12 ? w.width : defaultSpanForType(w.widgetType);
-    // KPI overflow cards in Detailed Insights should span at least 4 columns
-    if (w.widgetType === 'KPI' && raw < 4) return 4;
-    return raw;
-  });
-
+  const specs = widgets.map(toFlexibleSpan);
   const packed: PackedWidgetItem[] = [];
-  let i = 0;
+  let index = 0;
 
-  while (i < widgets.length) {
-    const w1 = spans[i];
-    if (w1 >= 12) {
-      packed.push({ widget: widgets[i], colSpan: 12 });
-      i += 1;
+  while (index < specs.length) {
+    const first = specs[index];
+
+    if (first.fullRow) {
+      packed.push({ widget: first.widget, colSpan: 12 });
+      index += 1;
       continue;
     }
 
-    if (i + 1 < widgets.length) {
-      const w2 = spans[i + 1];
-      if (w1 + w2 <= 12) {
-        if (i + 2 < widgets.length && w1 + w2 + spans[i + 2] <= 12) {
-          const w3 = spans[i + 2];
-          const rem = 12 - (w1 + w2 + w3);
-          packed.push({ widget: widgets[i], colSpan: w1 });
-          packed.push({ widget: widgets[i + 1], colSpan: w2 });
-          packed.push({ widget: widgets[i + 2], colSpan: w3 + rem });
-          i += 3;
-          continue;
-        }
-        const rem = 12 - (w1 + w2);
-        packed.push({ widget: widgets[i], colSpan: w1 });
-        packed.push({ widget: widgets[i + 1], colSpan: w2 + rem });
-        i += 2;
+    const group: FlexibleSpan[] = [{ ...first }];
+    let preferredSum = first.pref;
+
+    while (group.length < 4 && index + group.length < specs.length) {
+      const next = specs[index + group.length];
+      if (next.fullRow) break;
+
+      const room = 12 - preferredSum;
+      if (next.pref <= room) {
+        group.push({ ...next });
+        preferredSum += next.pref;
         continue;
       }
+
+      // A 6-col card can yield two columns to complete an 8-col or 4-col row
+      // instead of forcing an oversized full-width neighbour.
+      const shrunk = room;
+      if (shrunk >= next.min && next.pref - shrunk <= 2) {
+        group.push({ ...next, pref: shrunk });
+        preferredSum += shrunk;
+        continue;
+      }
+      break;
     }
 
-    // Single remaining card on this row -> expand cleanly to full width
-    packed.push({ widget: widgets[i], colSpan: 12 });
-    i += 1;
+    if (group.length === 1) {
+      // Keep a lone card compact and centred instead of stretching it to 12.
+      const span = Math.min(11, Math.max(1, first.pref));
+      packed.push({
+        widget: first.widget,
+        colSpan: span,
+        startCol: Math.floor((12 - span) / 2) + 1,
+      });
+      index += 1;
+      continue;
+    }
+
+    // Water-fill up to the preferred maximum so the row fills 12 columns evenly.
+    const spans = group.map((spec) => spec.pref);
+    let total = spans.reduce((sum, span) => sum + span, 0);
+    while (total < 12) {
+      let growIndex = -1;
+      let smallest = Infinity;
+      for (let k = 0; k < group.length; k += 1) {
+        if (spans[k] < group[k].max && spans[k] < smallest) {
+          smallest = spans[k];
+          growIndex = k;
+        }
+      }
+      if (growIndex < 0) break;
+      spans[growIndex] += 1;
+      total += 1;
+    }
+
+    group.forEach((spec, k) => {
+      packed.push({ widget: spec.widget, colSpan: spans[k] });
+    });
+    index += group.length;
   }
 
   return packed;

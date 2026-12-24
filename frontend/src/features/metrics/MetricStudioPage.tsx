@@ -230,7 +230,7 @@ export function MetricStudioPage() {
       {!loading && datasets.length > 0 && (
         <div className="grid lg:grid-cols-12 gap-6">
           {/* Guided Metric Builder */}
-          <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 space-y-4">
+          <div className="lg:col-span-6 surface p-5 space-y-4">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Guided Metric Builder</h2>
 
             <div className="grid sm:grid-cols-2 gap-3">
@@ -477,7 +477,7 @@ export function MetricStudioPage() {
           </div>
 
           {/* Live Preview Output */}
-          <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 flex flex-col justify-between">
+          <div className="lg:col-span-6 surface p-5 flex flex-col justify-between">
             {!previewResult ? (
               <div className="h-full min-h-[280px] flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400">
                 <Sparkles className="w-8 h-8 text-indigo-400 mb-3" />
@@ -520,7 +520,7 @@ export function MetricStudioPage() {
 
       {/* Saved Metrics Library */}
       {savedMetrics.length > 0 && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 space-y-4">
+        <section className="surface p-5 space-y-4">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
             Saved Workspace Metrics ({savedMetrics.length})
           </h2>

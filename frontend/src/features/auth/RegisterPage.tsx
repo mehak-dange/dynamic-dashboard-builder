@@ -50,16 +50,30 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-navy-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-8 shadow-xl">
-        <Link to="/" className="inline-flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-          <div className="h-8 w-8 rounded-lg bg-brand-600 flex items-center justify-center">
-            <Sparkles className="w-4 h-4 text-white" />
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="relative hidden flex-col justify-between border-r border-white/[0.06] bg-[#0B101A] p-10 lg:flex">
+        <Link to="/" className="inline-flex items-center gap-2.5 font-semibold text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600">
+            <Sparkles className="h-4 w-4 text-white" />
+          </div>
+          InsightForge
+        </Link>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">Start a workspace</p>
+          <h2 className="mt-3 max-w-md text-3xl font-semibold text-white">Bring a dataset in, define the metrics, and share a dashboard your team can audit.</h2>
+        </div>
+        <p className="text-xs text-slate-500">Roles stay on the workspace: Owner, Admin, Editor, and Viewer.</p>
+      </div>
+      <div className="flex items-center justify-center p-4">
+      <div className="surface w-full max-w-md p-8 shadow-pop">
+        <Link to="/" className="inline-flex items-center gap-2 font-semibold text-slate-900 dark:text-white lg:hidden">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600">
+            <Sparkles className="h-4 w-4 text-white" />
           </div>
           <span>InsightForge</span>
         </Link>
 
-        <h1 className="mt-6 text-2xl font-bold text-slate-900 dark:text-white">Create your account</h1>
+        <h1 className="mt-6 text-2xl font-semibold text-slate-900 dark:text-white lg:mt-0">Create your account</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Start building explainable dashboards from your CSV data.
         </p>
@@ -75,7 +89,7 @@ export function RegisterPage() {
               id="reg-name"
               type="text"
               {...register('fullName')}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field"
               placeholder="Mehak Dange"
             />
             {errors.fullName && <p className="mt-1 text-xs text-rose-600">{errors.fullName.message}</p>}
@@ -89,7 +103,7 @@ export function RegisterPage() {
               id="reg-email"
               type="email"
               {...register('email')}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field"
               placeholder="mehak@company.com"
             />
             {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>}
@@ -103,7 +117,7 @@ export function RegisterPage() {
               id="reg-password"
               type="password"
               {...register('password')}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field"
               placeholder="At least 8 characters"
             />
             {errors.password && <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>}
@@ -117,7 +131,7 @@ export function RegisterPage() {
               id="reg-confirm"
               type="password"
               {...register('confirmPassword')}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field"
               placeholder="Repeat password"
             />
             {errors.confirmPassword && <p className="mt-1 text-xs text-rose-600">{errors.confirmPassword.message}</p>}
@@ -126,7 +140,7 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60 transition-colors"
+            className="btn-primary w-full py-2.5"
           >
             <UserPlus className="w-4 h-4" />
             {isSubmitting ? 'Creating account...' : 'Create Account'}
@@ -139,6 +153,7 @@ export function RegisterPage() {
             Sign in
           </Link>
         </p>
+      </div>
       </div>
     </div>
   );

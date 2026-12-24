@@ -34,7 +34,7 @@ import type { MetricDefinition, MetricResult, WorkspaceOverview } from '../../ty
 import { formatTimestamp, hasWorkspaceRole } from '../../utils/format';
 import { EmptyState, ErrorBanner, LoadingSkeleton } from '../../components/common/StateViews';
 
-const CHART_COLORS = ['#8B5CF6', '#22D3EE', '#6366F1', '#F97316', '#10B981', '#EC4899'];
+const CHART_COLORS = ['#818CF8', '#2DD4BF', '#A78BFA', '#60A5FA', '#34D399', '#C4B5FD'];
 
 export function OverviewPage() {
   const { activeWorkspace } = useWorkspace();
@@ -176,7 +176,7 @@ export function OverviewPage() {
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
-            <section className="xl:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5">
+            <section className="xl:col-span-3 surface p-5">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">Revenue trend</p>
@@ -187,7 +187,7 @@ export function OverviewPage() {
               <TrendChart metrics={metrics} results={metricResults} />
             </section>
 
-            <section className="xl:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5">
+            <section className="xl:col-span-2 surface p-5">
               <div className="mb-2">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">Revenue by region</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Grouped sales from the uploaded dataset</p>
@@ -196,7 +196,7 @@ export function OverviewPage() {
             </section>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 px-4 py-3 flex items-center justify-between text-xs">
+          <div className="surface px-4 py-3 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
               <Clock className="w-4 h-4 text-emerald-500" />
               <span>
@@ -212,7 +212,7 @@ export function OverviewPage() {
           </div>
 
           <div className="grid lg:grid-cols-2 gap-6">
-            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5">
+            <section className="surface p-5">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Recent Dashboards</h2>
                 <Link to="/app/dashboards" className="text-xs text-brand-600 hover:underline inline-flex items-center gap-1">
@@ -248,7 +248,7 @@ export function OverviewPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5">
+            <section className="surface p-5">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                   <Activity className="w-4 h-4 text-brand-500" />
@@ -315,7 +315,7 @@ function MetricStatCard({
         : value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5">
+    <div className="relative overflow-hidden surface p-5">
       <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-violet-500 to-cyan-400" />
       <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
         <span>{label}</span>

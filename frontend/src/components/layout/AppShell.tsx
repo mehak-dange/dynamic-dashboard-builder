@@ -48,48 +48,55 @@ export function AppShell() {
     navigate('/login');
   };
 
+  const initials = (user?.fullName || 'IF')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+
   return (
-    <div className="min-h-screen flex bg-slate-950 text-slate-100">
-      {/* Mobile overlay */}
+    <div className="min-h-screen flex bg-transparent text-slate-100">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-950/60 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#05070d]/70 backdrop-blur-[2px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-56 bg-[#0B1226] text-slate-200 border-r border-[#1E2B52] flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[0.06] bg-[#0B101A] text-slate-200 transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
-          <Link to="/app" className="flex items-center gap-2.5 font-semibold text-white tracking-tight">
-            <div className="h-8 w-8 rounded-lg bg-brand-600 flex items-center justify-center shadow-sm">
-              <Sparkles className="w-4 h-4 text-white" />
+        <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-4">
+          <Link to="/app" className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm">
+              <Sparkles className="h-4 w-4 text-white" />
             </div>
-            <span>InsightForge</span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold tracking-tight text-white">InsightForge</span>
+              <span className="block text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">Analytics</span>
+            </span>
           </Link>
           <button
             type="button"
-            className="lg:hidden text-slate-400 hover:text-white"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close sidebar"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Workspace Switcher */}
-        <div className="p-4 border-b border-slate-800/80">
-          <label htmlFor="workspace-switcher" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            Active Workspace
+        <div className="border-b border-white/[0.06] p-3">
+          <label htmlFor="workspace-switcher" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+            Workspace
           </label>
           {workspaces.length === 0 ? (
             <Link
               to="/app/workspaces"
-              className="block rounded-lg border border-dashed border-slate-700 px-3 py-2 text-xs text-slate-300 hover:border-brand-500"
+              className="block rounded-lg border border-dashed border-white/15 px-3 py-2 text-xs text-slate-300 hover:border-indigo-400/60 hover:text-white"
             >
               + Create your first workspace
             </Link>
@@ -98,7 +105,7 @@ export function AppShell() {
               id="workspace-switcher"
               value={activeWorkspace?.id ?? ''}
               onChange={(e) => setActiveWorkspaceId(Number(e.target.value))}
-              className="w-full rounded-lg bg-navy-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="field !py-2 text-[13px]"
             >
               {workspaces.map((ws) => (
                 <option key={ws.id} value={ws.id}>
@@ -109,7 +116,7 @@ export function AppShell() {
           )}
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Primary navigation">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto p-2.5" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -119,79 +126,85 @@ export function AppShell() {
                 end={item.end}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
                     isActive
-                      ? 'bg-brand-600 text-white shadow-sm'
-                      : 'text-slate-300 hover:bg-navy-800 hover:text-white'
+                      ? 'bg-white/[0.07] text-white shadow-[inset_2px_0_0_#818cf8]'
+                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800/80 space-y-3">
-          <div className="flex items-center justify-between">
+        <div className="space-y-3 border-t border-white/[0.06] p-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-[11px] font-semibold text-indigo-200 ring-1 ring-indigo-400/30">
+              {initials || 'IF'}
+            </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-white truncate">{user?.fullName}</p>
-              <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+              <p className="truncate text-sm font-medium text-white">{user?.fullName}</p>
+              <p className="truncate text-[11px] text-slate-500">{user?.email}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-navy-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+            className="btn-secondary w-full"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="h-3.5 w-3.5" />
             Sign Out
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-navy-900/95 backdrop-blur border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0C111C]/85 px-3 backdrop-blur-md sm:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden rounded-lg p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800"
+              className="shrink-0 rounded-lg p-2 text-slate-300 hover:bg-white/5 lg:hidden"
               aria-label="Open navigation"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="h-5 w-5" />
             </button>
-            <nav className="flex items-center gap-1.5 text-sm" aria-label="Breadcrumb">
-              <span className="text-slate-500 hidden sm:inline">InsightForge</span>
-              <ChevronRight className="w-4 h-4 text-slate-600 hidden sm:inline" />
+            <nav className="flex min-w-0 items-center gap-1.5 overflow-hidden text-sm" aria-label="Breadcrumb">
+              <span className="hidden shrink-0 text-slate-500 sm:inline">InsightForge</span>
+              <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-slate-600 sm:inline" />
               {activeWorkspace && (
                 <>
-                  <span className="text-slate-400 truncate max-w-[140px]">
+                  <span className="hidden max-w-[180px] truncate text-slate-400 md:inline">
                     {activeWorkspace.name}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
+                  <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-slate-600 md:inline" />
                 </>
               )}
-              <span className="font-semibold text-white">{currentTitle}</span>
+              <span className="truncate font-semibold text-white">{currentTitle}</span>
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
-            {activeWorkspace && <RoleBadge role={activeWorkspace.currentUserRole} />}
+          <div className="flex shrink-0 items-center gap-2">
+            {activeWorkspace && (
+              <span className="hidden sm:inline-flex">
+                <RoleBadge role={activeWorkspace.currentUserRole} />
+              </span>
+            )}
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-navy-800"
+              className="shrink-0 rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/5"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
         </header>
 
-        <main className="flex-1 p-3 sm:p-4 lg:p-5 max-w-[1680px] w-full mx-auto bg-[#0B1120]">
+        <main className="mx-auto w-full max-w-[1680px] flex-1 px-3 py-4 sm:px-5 sm:py-5 lg:px-6">
           <Outlet />
         </main>
       </div>

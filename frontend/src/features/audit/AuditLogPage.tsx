@@ -69,7 +69,7 @@ export function AuditLogPage() {
       )}
 
       {logsPage && !loading && logsPage.content.length > 0 && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 overflow-hidden">
+        <div className="surface overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 dark:bg-navy-800 text-xs uppercase text-slate-500 dark:text-slate-400">

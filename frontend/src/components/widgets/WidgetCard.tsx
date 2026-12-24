@@ -25,6 +25,44 @@ const QUICK_VIZ_OPTIONS: { value: WidgetType; label: string }[] = [
   { value: 'TABLE', label: 'Table' },
 ];
 
+// Explicit span/start maps keep every class statically detectable while
+// allowing the layout engine to emit any 1–12 column span.
+const COL_SPAN_CLASS: Record<number, string> = {
+  1: 'dash-span-1',
+  2: 'dash-span-2',
+  3: 'dash-span-3',
+  4: 'dash-span-4',
+  5: 'dash-span-5',
+  6: 'dash-span-6',
+  7: 'dash-span-7',
+  8: 'dash-span-8',
+  9: 'dash-span-9',
+  10: 'dash-span-10',
+  11: 'dash-span-11',
+  12: 'dash-span-12',
+};
+
+const COL_START_CLASS: Record<number, string> = {
+  1: 'dash-start-1',
+  2: 'dash-start-2',
+  3: 'dash-start-3',
+  4: 'dash-start-4',
+  5: 'dash-start-5',
+  6: 'dash-start-6',
+  7: 'dash-start-7',
+  8: 'dash-start-8',
+  9: 'dash-start-9',
+  10: 'dash-start-10',
+  11: 'dash-start-11',
+  12: 'dash-start-12',
+};
+
+function colSpanClassFor(width: number | undefined): string {
+  if (width === undefined || width <= 0) return '';
+  const safeSpan = Math.max(1, Math.min(12, Math.round(width)));
+  return COL_SPAN_CLASS[safeSpan] ?? '';
+}
+
 interface WidgetCardProps {
   widget: WidgetConfig;
   result?: MetricResult;
@@ -33,6 +71,7 @@ interface WidgetCardProps {
   editLayoutMode: boolean;
   accentIndex: number;
   overrideColSpan?: number;
+  overrideStartCol?: number;
   selectedCrossFilterValue?: string | null;
   onCrossFilterSelect?: (field: string, value: string) => void;
   onDragStart: () => void;
@@ -53,6 +92,7 @@ export function WidgetCard({
   editLayoutMode,
   accentIndex,
   overrideColSpan,
+  overrideStartCol,
   selectedCrossFilterValue = null,
   onCrossFilterSelect,
   onDragStart,
@@ -68,18 +108,11 @@ export function WidgetCard({
   const [vizSubmenuOpen, setVizSubmenuOpen] = useState(false);
 
   const effectiveWidth = overrideColSpan !== undefined ? overrideColSpan : widget.width;
-  const colSpanClass =
-    effectiveWidth === 0
-      ? ''
-      : effectiveWidth >= 12
-      ? 'md:col-span-12'
-      : effectiveWidth >= 8
-      ? 'md:col-span-8'
-      : effectiveWidth >= 6
-      ? 'md:col-span-6'
-      : effectiveWidth >= 4
-      ? 'md:col-span-4'
-      : 'md:col-span-3';
+  const colSpanClass = colSpanClassFor(effectiveWidth);
+  const startColClass =
+    overrideStartCol != null && overrideStartCol >= 1 && overrideStartCol <= 12
+      ? COL_START_CLASS[Math.round(overrideStartCol)] ?? ''
+      : '';
 
   const isKpi = widget.widgetType === 'KPI';
   const heightClass = isKpi
@@ -96,12 +129,12 @@ export function WidgetCard({
       onDragStart={onDragStart}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
-      className={`${colSpanClass} relative rounded-xl border border-slate-200 dark:border-[#26335E] bg-white dark:bg-[#131C3A] ${
-        isKpi ? 'p-3.5' : 'p-4'
-      } flex flex-col justify-between shadow-sm hover:border-sky-400/50 dark:hover:border-sky-500/50 transition-all`}
+      className={`${colSpanClass} ${startColClass} surface relative min-w-0 ${
+        isKpi ? 'p-3' : 'p-4'
+      } flex flex-col justify-between transition hover:border-indigo-400/40`}
     >
       {/* Card Header */}
-      <div className={`flex items-start justify-between gap-2 ${isKpi ? 'mb-1.5' : 'mb-2.5'}`}>
+      <div className={`flex items-start justify-between gap-2 min-w-0 ${isKpi ? 'mb-1' : 'mb-2.5'}`}>
         <div className="flex items-center gap-1.5 min-w-0">
           {canEdit && (
             <span
@@ -140,9 +173,9 @@ export function WidgetCard({
               onClick={onExplain}
               title="Explain My Numbers"
               aria-label="Explain My Numbers"
-              className={`inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 ${
+              className={`inline-flex items-center gap-1 rounded-md border border-indigo-400/25 bg-indigo-500/10 ${
                 isKpi ? 'p-1' : 'px-2 py-1'
-              } text-[11px] font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20`}
+              } text-[11px] font-medium text-indigo-700 hover:bg-indigo-500/15 dark:text-indigo-200`}
             >
               <Sparkles className="w-3 h-3" />
               {!isKpi && <span className="hidden sm:inline">Explain</span>}
@@ -157,7 +190,7 @@ export function WidgetCard({
             }}
             aria-label={`Widget menu for ${widget.title}`}
             aria-expanded={menuOpen}
-            className="rounded-lg border border-slate-200 dark:border-slate-700/80 p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-navy-800"
+            className="rounded-md border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:border-white/10 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"
           >
             <MoreVertical className="w-4 h-4" />
           </button>
@@ -165,7 +198,7 @@ export function WidgetCard({
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-9 z-30 w-52 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#162033] shadow-xl py-1.5 text-xs"
+              className="absolute right-0 top-9 z-30 w-52 rounded-xl border border-slate-200 bg-white py-1.5 text-xs shadow-pop dark:border-white/10 dark:bg-[#161E30]"
             >
               {canEdit && (
                 <button
@@ -272,7 +305,7 @@ export function WidgetCard({
       </div>
 
       {/* Visualization Body */}
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         {error ? (
           <ErrorBanner message={error} onRetry={onRefresh} />
         ) : !result ? (
@@ -295,7 +328,7 @@ export function WidgetCard({
 
       {/* Footer: Freshness + Cross-filter hint + Layout Edit Controls */}
       {(!isKpi || editLayoutMode) && (
-        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#26335E] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3 h-3 text-emerald-500" />
@@ -306,7 +339,7 @@ export function WidgetCard({
               </span>
             </span>
             {selectedCrossFilterValue && (
-              <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-blue-400">
+              <span className="rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300">
                 Cross-filtering: {selectedCrossFilterValue}
               </span>
             )}

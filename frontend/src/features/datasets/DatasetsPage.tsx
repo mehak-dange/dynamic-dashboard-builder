@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Database, Eye, FileSpreadsheet, Lightbulb, Trash2, UploadCloud } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
@@ -23,6 +23,9 @@ export function DatasetsPage() {
   const [file, setFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [selectedPreview, setSelectedPreview] = useState<DatasetPreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -49,11 +52,28 @@ export function DatasetsPage() {
     void loadDatasets();
   }, [loadDatasets]);
 
+  const acceptFile = (next: File | null) => {
+    if (!next) {
+      setFile(null);
+      return;
+    }
+    const lower = next.name.toLowerCase();
+    if (!lower.endsWith('.csv') && !lower.endsWith('.xlsx')) {
+      const message = 'Supported formats are CSV and Excel (.xlsx), up to 10 MB.';
+      setUploadError(message);
+      notify('error', message);
+      return;
+    }
+    setUploadError(null);
+    setFile(next);
+  };
+
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeWorkspace || !file || !name.trim()) return;
     setUploading(true);
     setUploadProgress(0);
+    setUploadError(null);
     try {
       const created = await datasetService.upload(
         activeWorkspace.id,
@@ -65,10 +85,13 @@ export function DatasetsPage() {
       setName('');
       setDescription('');
       setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       await loadDatasets();
       notify('success', `Uploaded "${created.name}" (${created.rowCount} rows, ${created.columnCount} columns).`);
     } catch (err) {
-      notify('error', extractApiError(err));
+      const message = extractApiError(err);
+      setUploadError(message);
+      notify('error', message);
     } finally {
       setUploading(false);
     }
@@ -123,15 +146,68 @@ export function DatasetsPage() {
       {canEdit && (
         <form
           onSubmit={handleUpload}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 space-y-4"
+          className="surface space-y-4 p-5"
         >
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <UploadCloud className="w-4 h-4 text-brand-500" />
-            Upload CSV or Excel Dataset
-          </h2>
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <label htmlFor="ds-name" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                <UploadCloud className="h-4 w-4 text-indigo-400" />
+                Upload dataset
+              </h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Structured files with a header row. Schema detection runs after a successful upload.
+              </p>
+            </div>
+            <div className="flex gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="rounded-md border border-white/10 px-2 py-1">CSV</span>
+              <span className="rounded-md border border-white/10 px-2 py-1">XLSX</span>
+              <span className="rounded-md border border-white/10 px-2 py-1">10 MB</span>
+            </div>
+          </div>
+
+          <div
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragOver(false);
+              acceptFile(event.dataTransfer.files?.[0] ?? null);
+            }}
+            className={`rounded-xl border border-dashed px-4 py-6 text-center transition ${
+              dragOver
+                ? 'border-indigo-400 bg-indigo-500/10'
+                : 'border-slate-300 bg-slate-50 hover:border-indigo-400/50 dark:border-white/15 dark:bg-white/[0.02]'
+            }`}
+          >
+            <UploadCloud className="mx-auto h-6 w-6 text-indigo-400" />
+            <p className="mt-2 text-sm font-medium text-slate-800 dark:text-slate-100">
+              {file ? file.name : 'Drop a CSV or Excel file here'}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {file ? formatBytes(file.size) : 'or browse from your computer'}
+            </p>
+            <label htmlFor="ds-file" className="btn-secondary mt-3 cursor-pointer">
+              Browse files
+            </label>
+            <input
+              ref={fileInputRef}
+              id="ds-file"
+              type="file"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              required
+              onChange={(e) => acceptFile(e.target.files?.[0] ?? null)}
+              className="sr-only"
+            />
+          </div>
+
+          {uploadError && <ErrorBanner message={uploadError} />}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="ds-name" className="mb-1 block text-xs font-medium text-slate-400">
                 Dataset Name
               </label>
               <input
@@ -140,11 +216,11 @@ export function DatasetsPage() {
                 onChange={(e) => setName(e.target.value)}
                 required
                 placeholder="e.g. Q1 Regional Sales"
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-3 py-2 text-sm"
+                className="field"
               />
             </div>
             <div>
-              <label htmlFor="ds-desc" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+              <label htmlFor="ds-desc" className="mb-1 block text-xs font-medium text-slate-400">
                 Description
               </label>
               <input
@@ -152,30 +228,23 @@ export function DatasetsPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Optional description"
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-800 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="ds-file" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                CSV or Excel (.xlsx) File (max 10 MB)
-              </label>
-              <input
-                id="ds-file"
-                type="file"
-                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                required
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+                className="field"
               />
             </div>
           </div>
 
           {uploading && (
-            <div className="w-full bg-slate-200 dark:bg-navy-800 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-brand-600 h-2 transition-all"
-                style={{ width: `${uploadProgress}%` }}
-              />
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Uploading and detecting schema</span>
+                <span className="tabular-nums">{uploadProgress}%</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-1.5 rounded-full bg-indigo-500 transition-all"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
             </div>
           )}
 
@@ -183,9 +252,9 @@ export function DatasetsPage() {
             <button
               type="submit"
               disabled={uploading || !file || !name.trim()}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+              className="btn-primary"
             >
-              <UploadCloud className="w-4 h-4" />
+              <UploadCloud className="h-4 w-4" />
               {uploading ? `Uploading (${uploadProgress}%)...` : 'Upload & Detect Schema'}
             </button>
           </div>
@@ -208,7 +277,7 @@ export function DatasetsPage() {
           {datasets.map((ds) => (
             <div
               key={ds.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 flex flex-col justify-between gap-4"
+              className="surface p-5 flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -275,7 +344,7 @@ export function DatasetsPage() {
 
       {/* Dataset Schema & Preview Table */}
       {(previewLoading || selectedPreview) && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 space-y-4">
+        <section className="surface p-5 space-y-4">
           {previewLoading && <LoadingSkeleton rows={2} />}
           {selectedPreview && !previewLoading && (
             <>

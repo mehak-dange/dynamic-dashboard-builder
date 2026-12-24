@@ -4,9 +4,11 @@ import type { WorkspaceRole } from '../../types';
 
 export function LoadingSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="space-y-3 animate-pulse" aria-busy="true">
+    <div className="space-y-3" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }).map((_, idx) => (
-        <div key={idx} className="h-20 rounded-xl bg-slate-200/80 dark:bg-navy-800/80" />
+        <div key={idx} className="relative h-20 overflow-hidden rounded-xl bg-slate-200/80 dark:bg-white/[0.04]">
+          <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/40 to-transparent dark:via-white/10" />
+        </div>
       ))}
     </div>
   );
@@ -24,8 +26,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-navy-900/60 p-10 text-center flex flex-col items-center justify-center">
-      <div className="h-12 w-12 rounded-xl bg-brand-50 dark:bg-brand-600/15 text-brand-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 p-10 text-center dark:border-white/10 dark:bg-white/[0.02]">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500 ring-1 ring-indigo-400/20">
         {icon}
       </div>
       <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>
@@ -67,10 +69,10 @@ export function ErrorBanner({
 
 export function RoleBadge({ role }: { role: WorkspaceRole }) {
   const styles: Record<WorkspaceRole, string> = {
-    OWNER: 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800',
-    ADMIN: 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950 dark:text-violet-300 dark:border-violet-800',
-    EDITOR: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800',
-    VIEWER: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    OWNER: 'bg-indigo-500/10 text-indigo-700 border-indigo-400/30 dark:text-indigo-200',
+    ADMIN: 'bg-violet-500/10 text-violet-700 border-violet-400/30 dark:text-violet-200',
+    EDITOR: 'bg-teal-500/10 text-teal-700 border-teal-400/30 dark:text-teal-200',
+    VIEWER: 'bg-slate-500/10 text-slate-700 border-slate-400/30 dark:text-slate-300',
   };
 
   return (

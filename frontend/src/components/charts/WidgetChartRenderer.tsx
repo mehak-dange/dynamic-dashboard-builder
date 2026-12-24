@@ -15,56 +15,47 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { TrendingUp } from 'lucide-react';
 import type { MetricResult, WidgetType } from '../../types';
 import { formatNumber } from '../../utils/format';
 
 export const CHART_PALETTE = [
-  '#38BDF8', // Sky Cyan
-  '#3B82F6', // Electric Blue
-  '#6366F1', // Indigo
-  '#22D3EE', // Bright Cyan
-  '#0EA5E9', // Ocean Blue
-  '#8B5CF6', // Violet
-  '#14B8A6', // Teal
-  '#1D4ED8', // Deep Royal Blue
+  '#818CF8',
+  '#2DD4BF',
+  '#A78BFA',
+  '#60A5FA',
+  '#34D399',
+  '#C4B5FD',
+  '#5EEAD4',
+  '#6366F1',
 ];
 
 const KPI_ACCENTS = [
-  {
-    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-    glow: 'from-sky-500/15 via-sky-500/5 to-transparent',
-    bar: 'bg-sky-400',
-    text: 'text-sky-400',
-  },
-  {
-    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-    glow: 'from-cyan-500/15 via-cyan-500/5 to-transparent',
-    bar: 'bg-cyan-400',
-    text: 'text-cyan-400',
-  },
-  {
-    badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-    glow: 'from-blue-500/15 via-blue-500/5 to-transparent',
-    bar: 'bg-blue-400',
-    text: 'text-blue-400',
-  },
-  {
-    badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-    glow: 'from-indigo-500/15 via-indigo-500/5 to-transparent',
-    bar: 'bg-indigo-400',
-    text: 'text-indigo-400',
-  },
+  { badge: 'bg-indigo-500/10 text-indigo-200 border-indigo-400/25', bar: 'bg-indigo-400' },
+  { badge: 'bg-teal-500/10 text-teal-200 border-teal-400/25', bar: 'bg-teal-400' },
+  { badge: 'bg-violet-500/10 text-violet-200 border-violet-400/25', bar: 'bg-violet-400' },
+  { badge: 'bg-sky-500/10 text-sky-200 border-sky-400/25', bar: 'bg-sky-400' },
 ];
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#0B1228',
-  border: '1px solid #26335E',
+  backgroundColor: '#101827',
+  border: '1px solid rgba(255,255,255,0.08)',
   borderRadius: '10px',
   color: '#F8FAFC',
   fontSize: '12px',
-  boxShadow: '0 10px 25px rgba(2, 6, 23, 0.6)',
+  boxShadow: '0 16px 40px rgba(2, 6, 23, 0.45)',
 };
+
+const AXIS_TICK = { fontSize: 11, fill: '#94A3B8' };
+const LEGEND_STYLE = { fontSize: '12px', color: '#CBD5E1', paddingTop: '4px' };
+const GRID_STROKE = 'rgba(148, 163, 184, 0.16)';
+
+function formatAxisTick(value: number): string {
+  const abs = Math.abs(Number(value));
+  if (!Number.isFinite(abs)) return '';
+  if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (abs >= 10_000) return `${(value / 1_000).toFixed(1)}K`;
+  return formatNumber(value);
+}
 
 interface WidgetChartRendererProps {
   widgetType: WidgetType;
@@ -99,16 +90,13 @@ export function WidgetChartRenderer({
 
   if (widgetType === 'KPI') {
     return (
-      <div className={`relative rounded-lg bg-gradient-to-br ${accent.glow} px-3 py-2.5 flex flex-col justify-between h-full min-h-[74px]`}>
-        <div className={`absolute top-0 left-3 right-3 h-0.5 rounded-full ${accent.bar}`} />
-        <div className="flex items-baseline justify-between gap-2 pt-0.5">
-          <p className="text-2xl xl:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white tabular-nums leading-tight">
-            {formatNumber(result.totalOrSummaryValue)}
-          </p>
-          <TrendingUp className={`w-4 h-4 shrink-0 ${accent.text}`} />
-        </div>
-        <div className="mt-1.5 flex items-center justify-between gap-1.5">
-          <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider truncate ${accent.badge}`}>
+      <div className="relative flex h-full min-h-[58px] flex-col justify-between rounded-lg bg-white/[0.02] px-1 py-1">
+        <div className={`absolute left-0 top-1 h-8 w-0.5 rounded-full ${accent.bar}`} />
+        <p className="pl-2.5 text-xl font-semibold leading-tight tracking-tight text-slate-900 tabular-nums dark:text-white xl:text-[1.65rem]">
+          {formatNumber(result.totalOrSummaryValue)}
+        </p>
+        <div className="mt-1.5 pl-2.5">
+          <span className={`inline-flex max-w-full items-center truncate rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider ${accent.badge}`}>
             {result.explanation.aggregationType}({result.explanation.metricField})
           </span>
         </div>
@@ -118,7 +106,7 @@ export function WidgetChartRenderer({
 
   if (result.series.length === 0) {
     return (
-      <div className={`${heightClass} flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700/80 text-center px-4`}>
+      <div className={`${heightClass} flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 px-4 text-center dark:border-white/10`}>
         <p className="text-sm font-medium text-slate-600 dark:text-slate-300">No matching data</p>
         <p className="text-xs text-slate-400 mt-1">Adjust active dashboard filters or inspect the dataset.</p>
       </div>
@@ -127,9 +115,9 @@ export function WidgetChartRenderer({
 
   if (widgetType === 'TABLE') {
     return (
-      <div className={`${heightClass} overflow-auto rounded-xl border border-slate-200 dark:border-slate-800`}>
+      <div className={`${heightClass} overflow-auto rounded-xl border border-slate-200 dark:border-white/10`}>
         <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 bg-slate-100 dark:bg-navy-800 text-xs uppercase text-slate-600 dark:text-slate-300">
+          <thead className="sticky top-0 bg-slate-100 text-xs uppercase tracking-wide text-slate-600 dark:bg-[#182033] dark:text-slate-300">
             <tr>
               <th className="px-3.5 py-2.5 font-semibold">
                 {result.explanation.groupByField || 'Metric'}
@@ -150,8 +138,8 @@ export function WidgetChartRenderer({
                   onClick={() => handleLabelClick(row.label)}
                   className={`transition-colors ${canCrossFilter ? 'cursor-pointer' : ''} ${
                     isSelected
-                      ? 'bg-blue-500/15'
-                      : 'hover:bg-slate-50 dark:hover:bg-navy-800/50'
+                      ? 'bg-indigo-500/15'
+                      : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
                   }`}
                 >
                   <td className="px-3.5 py-2 font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2">
@@ -222,12 +210,12 @@ export function WidgetChartRenderer({
                 key={`${item.label}-${idx}`}
                 type="button"
                 onClick={() => handleLabelClick(item.label)}
-                className={`flex w-full items-center justify-between gap-2 rounded px-1.5 py-0.5 text-left transition hover:bg-slate-800/60 ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left transition hover:bg-white/[0.04] ${
                   canCrossFilter ? 'cursor-pointer' : 'cursor-default'
                 }`}
                 style={{ opacity: cellOpacity(item.label) }}
               >
-                <span className="flex min-w-0 items-center gap-1.5 text-slate-300">
+                <span className="flex min-w-0 items-center gap-1.5 text-slate-600 dark:text-slate-300">
                   <span
                     className="h-2 w-2 shrink-0 rounded-sm"
                     style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
@@ -235,7 +223,7 @@ export function WidgetChartRenderer({
                   <span className="truncate">{item.label}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2 tabular-nums">
-                  <span className="font-semibold text-white">{formatNumber(item.value)}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{formatNumber(item.value)}</span>
                   <span className="w-10 text-right text-slate-400">{pct}%</span>
                 </span>
               </button>
@@ -258,19 +246,19 @@ export function WidgetChartRenderer({
               if (label) handleLabelClick(String(label));
             }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#475569" opacity={0.25} />
-            <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
+            <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+            <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} tickFormatter={formatAxisTick} width={48} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
-            <Legend wrapperStyle={{ fontSize: '12px' }} />
+            <Legend wrapperStyle={LEGEND_STYLE} />
             <Line
               type="monotone"
               dataKey="value"
               name={result.metricName}
-              stroke="#38BDF8"
-              strokeWidth={3}
-              dot={{ r: 3.5, fill: '#38BDF8', strokeWidth: 2, stroke: '#0B1228' }}
-              activeDot={{ r: 6, fill: '#22D3EE' }}
+              stroke="#818CF8"
+              strokeWidth={2.25}
+              dot={{ r: 3, fill: '#818CF8', strokeWidth: 0 }}
+              activeDot={{ r: 5, fill: '#C4B5FD' }}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -293,21 +281,21 @@ export function WidgetChartRenderer({
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.5} />
-                <stop offset="95%" stopColor="#6366F1" stopOpacity={0.04} />
+                <stop offset="5%" stopColor="#818CF8" stopOpacity={0.38} />
+                <stop offset="95%" stopColor="#818CF8" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#475569" opacity={0.25} />
-            <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
+            <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+            <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} tickFormatter={formatAxisTick} width={48} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
-            <Legend wrapperStyle={{ fontSize: '12px' }} />
+            <Legend wrapperStyle={LEGEND_STYLE} />
             <Area
               type="monotone"
               dataKey="value"
               name={result.metricName}
-              stroke="#38BDF8"
-              strokeWidth={2.5}
+              stroke="#818CF8"
+              strokeWidth={2}
               fillOpacity={1}
               fill={`url(#${gradientId})`}
             />
@@ -322,17 +310,18 @@ export function WidgetChartRenderer({
       <div className={heightClass}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={result.series} layout="vertical" margin={{ top: 8, right: 20, left: 10, bottom: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#475569" opacity={0.25} horizontal={false} />
-            <XAxis type="number" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} horizontal={false} />
+            <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} tickFormatter={formatAxisTick} />
             <YAxis
               type="category"
               dataKey="label"
-              width={110}
+              width={108}
               tick={{ fontSize: 11, fill: '#CBD5E1' }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
+            <Legend wrapperStyle={LEGEND_STYLE} />
             <Bar
               dataKey="value"
               name={result.metricName}
@@ -358,10 +347,11 @@ export function WidgetChartRenderer({
     <div className={heightClass}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={result.series} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#475569" opacity={0.25} vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
+          <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+          <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} tickFormatter={formatAxisTick} width={48} />
           <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val: number) => formatNumber(Number(val))} />
+          <Legend wrapperStyle={LEGEND_STYLE} />
           <Bar
             dataKey="value"
             name={result.metricName}

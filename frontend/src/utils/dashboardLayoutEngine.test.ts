@@ -45,7 +45,7 @@ describe('dashboardLayoutEngine', () => {
     const sections = buildGlobalDashboardSections(widgets);
 
     expect(sections.executiveKpis).toHaveLength(4);
-    expect(sections.kpiGridClass).toContain('md:grid-cols-4');
+    expect(sections.kpiGridClass).toContain('dash-kpi-grid-4');
     expect(sections.mainAnalytics).toHaveLength(4);
     expect(sections.detailedInsights.map((i) => i.widget.widgetType)).toContain('TABLE');
     expect(sections.detailedInsights.map((i) => i.widget.widgetType)).toContain('HORIZONTAL_BAR');
@@ -58,7 +58,7 @@ describe('dashboardLayoutEngine', () => {
     const sections = buildGlobalDashboardSections(widgets);
     expect(sections.executiveKpis).toHaveLength(6);
     expect(sections.detailedInsights).toHaveLength(2);
-    expect(getKpiGridClass(6)).toContain('xl:grid-cols-6');
+    expect(getKpiGridClass(6)).toContain('dash-kpi-grid-6');
   });
 
   it('packs partial rows to eliminate 12-column blank gaps', () => {
@@ -68,8 +68,22 @@ describe('dashboardLayoutEngine', () => {
       makeWidget(3, 'Line', 'LINE', 6),
     ];
     const packed = packIntoTwelveColumnRows(widgets);
-    expect(packed[0].colSpan).toBe(4);
-    expect(packed[1].colSpan).toBe(8); // 4 + 8 = 12 (no 2-col gap)
-    expect(packed[2].colSpan).toBe(12); // lone trailing chart expands to 12
+    expect(packed).toHaveLength(3);
+    expect(packed[0].colSpan + packed[1].colSpan).toBe(12); // full row, no 2-col gap
+    expect(packed[0].colSpan).toBe(6); // 4-col donut flexes up to pair evenly with the 6-col bar
+    expect(packed[1].colSpan).toBe(6);
+  });
+
+  it('keeps a lone trailing chart compact and centred instead of stretching it to 12', () => {
+    const widgets = [
+      makeWidget(1, 'Donut', 'DONUT', 4),
+      makeWidget(2, 'Donut 2', 'DONUT', 4),
+      makeWidget(3, 'Donut 3', 'DONUT', 4),
+      makeWidget(4, 'Bar', 'BAR', 6),
+    ];
+    const packed = packIntoTwelveColumnRows(widgets);
+    expect(packed[0].colSpan + packed[1].colSpan + packed[2].colSpan).toBe(12);
+    expect(packed[3].colSpan).toBe(6);
+    expect(packed[3].startCol).toBe(4); // cols 4-9: centred, no full-width stretch
   });
 });

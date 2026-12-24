@@ -137,7 +137,7 @@ export function LandingPage() {
       <footer className="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
         <div className="flex items-center justify-center gap-2">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-          <span>InsightForge — Axlero Java Full Stack Project 1</span>
+          <span>InsightForge · Explainable analytics for shared workspaces</span>
         </div>
       </footer>
     </div>
@@ -154,7 +154,7 @@ function FeatureCard({
   description: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-navy-900 p-5">
+    <div className="rounded-xl border border-white/[0.06] bg-[#101827] p-5 shadow-card">
       <div className="h-10 w-10 rounded-lg bg-brand-600/20 text-indigo-400 flex items-center justify-center mb-3">
         {icon}
       </div>

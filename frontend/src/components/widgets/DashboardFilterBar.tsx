@@ -532,20 +532,20 @@ export function DashboardFilterBar({
     return (
       <aside
         aria-label="Dashboard Filters"
-        className="w-full md:w-12 shrink-0 rounded-xl border border-[#26335E] bg-[#131C3A] p-2 flex md:flex-col items-center justify-between gap-2 shadow-sm"
+        className="surface flex w-full shrink-0 items-center justify-between gap-2 p-2 md:sticky md:top-[72px] md:w-12 md:flex-col md:self-start"
       >
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-label="Expand filters"
           title="Expand Filter Panel"
-          className="flex items-center gap-2 rounded-lg p-2 text-sky-300 hover:bg-[#1E2A52] hover:text-white transition"
+          className="flex items-center gap-2 rounded-lg p-2 text-indigo-300 hover:bg-[#1E2A52] hover:text-white transition"
         >
           <PanelLeftOpen className="h-4 w-4" />
           <span className="text-xs font-semibold md:hidden">Show Filters</span>
         </button>
         {activeCount > 0 && (
-          <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[11px] font-semibold text-sky-300 border border-sky-500/30">
+          <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-semibold text-indigo-300 border border-indigo-500/30">
             {activeCount}
           </span>
         )}
@@ -558,20 +558,20 @@ export function DashboardFilterBar({
       aria-label="Dashboard Filters"
       className={
         isSidebar
-          ? 'w-full md:w-[205px] shrink-0 rounded-xl border border-[#26335E] bg-[#131C3A] p-3 shadow-sm space-y-3'
-          : 'rounded-xl border border-[#26335E] bg-[#131C3A] p-4 shadow-sm'
+          ? 'surface w-full shrink-0 space-y-3 p-3 md:sticky md:top-[72px] md:max-h-[calc(100vh-88px)] md:w-[228px] md:self-start md:overflow-y-auto'
+          : 'surface p-4'
       }
     >
       <div className="flex items-center justify-between gap-2 border-b border-[#26335E] pb-3">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
             <Filter className="h-3.5 w-3.5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h2 className="text-sm font-semibold text-white">Filter</h2>
               {activeCount > 0 && (
-                <span className="rounded-full bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                <span className="rounded-full bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-300">
                   {activeCount}
                 </span>
               )}
@@ -600,7 +600,7 @@ export function DashboardFilterBar({
               <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#26335E] bg-[#1A254B] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-500/40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#26335E] bg-[#1A254B] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/40"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 {expanded ? 'Fewer Filters' : 'More Filters'}
@@ -623,7 +623,7 @@ export function DashboardFilterBar({
               type="button"
               disabled={loading}
               onClick={() => onApply(draft)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
             >
               {loading ? 'Filtering...' : 'Apply Filters'}
             </button>
@@ -661,7 +661,7 @@ export function DashboardFilterBar({
         {dateFields.length > 0 && (
           <div className={isSidebar ? 'flex flex-col gap-1.5' : 'flex flex-col gap-1 sm:col-span-2 lg:col-span-2'}>
             <label className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <Calendar className="h-3 w-3 text-sky-400" />
+              <Calendar className="h-3 w-3 text-indigo-400" />
               Date Range
             </label>
             <div className={isSidebar ? 'flex flex-col gap-1.5' : 'flex flex-wrap items-center gap-2'}>
@@ -675,7 +675,7 @@ export function DashboardFilterBar({
                       dateField: e.target.value,
                     }))
                   }
-                  className="h-9 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                  className="h-9 w-full min-w-0 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
                 >
                   {dateFields.map((df) => (
                     <option key={df.columnName} value={df.columnName}>
@@ -689,7 +689,7 @@ export function DashboardFilterBar({
                 aria-label="Date preset"
                 value={draft.datePreset}
                 onChange={(e) => handleDatePresetChange(e.target.value as DatePresetKey)}
-                className="h-9 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                className="h-9 w-full min-w-0 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
               >
                 {(Object.keys(DATE_PRESET_LABELS) as DatePresetKey[]).map((key) => (
                   <option key={key} value={key}>
@@ -698,7 +698,7 @@ export function DashboardFilterBar({
                 ))}
               </select>
 
-              <div className={isSidebar ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-2 flex-1'}>
+              <div className={isSidebar ? 'grid grid-cols-1 gap-1.5' : 'flex items-center gap-2 flex-1'}>
                 <input
                   type="date"
                   aria-label="Date from"
@@ -711,7 +711,7 @@ export function DashboardFilterBar({
                       dateFrom: e.target.value,
                     }))
                   }
-                  className="h-9 w-full rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none"
+                  className="h-9 w-full min-w-0 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-[11px] text-slate-100 focus:border-indigo-500 focus:outline-none"
                 />
                 {!isSidebar && <span className="text-xs text-slate-500">to</span>}
                 <input
@@ -726,7 +726,7 @@ export function DashboardFilterBar({
                       dateTo: e.target.value,
                     }))
                   }
-                  className="h-9 w-full rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none"
+                  className="h-9 w-full min-w-0 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 text-[11px] text-slate-100 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -1013,7 +1013,7 @@ export function DashboardFilterBar({
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#26335E] bg-[#1A254B] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-500/40"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#26335E] bg-[#1A254B] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/40"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               {expanded ? 'Fewer Filters' : 'More Filters'}
@@ -1024,7 +1024,7 @@ export function DashboardFilterBar({
               type="button"
               disabled={loading}
               onClick={() => onApply(draft)}
-              className="flex-1 whitespace-nowrap rounded-lg bg-sky-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sky-500 disabled:opacity-50"
+              className="flex-1 whitespace-nowrap rounded-lg bg-indigo-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50"
             >
               {loading ? 'Filtering...' : 'Apply Filters'}
             </button>
@@ -1038,7 +1038,7 @@ export function DashboardFilterBar({
                 className="inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#26335E] bg-[#0F162E] px-2 py-2 text-xs font-medium text-slate-300 hover:border-rose-500/40 hover:text-rose-200"
               >
                 <RotateCcw className="h-3 w-3" />
-                Clear
+                Clear All
               </button>
             )}
           </div>

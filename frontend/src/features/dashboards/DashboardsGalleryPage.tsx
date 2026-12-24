@@ -132,7 +132,7 @@ export function DashboardsGalleryPage() {
       {canEdit && (
         <form
           onSubmit={handleCreate}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-4 flex flex-wrap gap-3 items-end"
+          className="surface p-4 flex flex-wrap gap-3 items-end"
         >
           <div className="flex-1 min-w-[200px]">
             <label htmlFor="dash-name" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
@@ -187,7 +187,7 @@ export function DashboardsGalleryPage() {
           {filtered.map((dash) => (
             <div
               key={dash.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 p-5 flex flex-col justify-between gap-4 hover:border-brand-500/60 transition-colors"
+              className="surface p-5 flex flex-col justify-between gap-4 hover:border-brand-500/60 transition-colors"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
